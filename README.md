@@ -73,15 +73,15 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 
 Esta edición de Red Light **ya viene en Español por defecto** nada más instalarla.
 
-1. Abre **Red Light** desde **Add-ons → Add-ons de vídeo**.
-2. *(Recomendado para títulos y sinopsis en español)*: entra en **Herramientas → Ajustes → Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Spanish (es)** para que las sinopsis y títulos de películas y series también aparezcan en español.
+1. Desde la pantalla principal de Kodi, ve a **Add-ons → Add-ons de vídeo** y **entra en el addon Red Light**.
+2. *(Recomendado para títulos y sinopsis en español)*: dentro del addon **Red Light**, entra en **Herramientas → Ajustes: Red Light → Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Spanish (es)** para que las sinopsis y títulos de películas y series también aparezcan en español.
 3. Si en cualquier momento prefieres cambiar la interfaz a inglés, la **primera opción de arriba del todo** en **Contenido → General** es **Idioma de la interfaz del addon** (*Español / English*) y se aplica al instante.
 
 ---
 
 ## Paso 6 — Conectar AllDebrid y activar Nebula
 
-1. Abre los **Ajustes de Red Light**.
+1. Dentro del addon **Red Light**, entra en **Herramientas → Ajustes: Red Light**.
 2. En el menú izquierdo entra en **Cuentas Debrid** *(Debrid Accounts)*.
 3. Busca el apartado **AllDebrid**:
    - Pulsa en **Activar** (*Enable*) para habilitar AllDebrid.
