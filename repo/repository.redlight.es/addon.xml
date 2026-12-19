@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.redlight.es" name="[COLOR red]Red Light ES[/COLOR] Repo" version="1.0.0" provider-name="DonCachopo">
+    <extension point="xbmc.addon.repository" name="Red Light ES Repo">
+        <dir>
+            <info compressed="false">https://doncachopo.github.io/redlight-nebula_es/repo/addons.xml</info>
+            <checksum>https://doncachopo.github.io/redlight-nebula_es/repo/addons.xml.md5</checksum>
+            <datadir zip="true">https://doncachopo.github.io/redlight-nebula_es/repo/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="es_ES">Repositorio oficial en Español para Red Light (con Nebula)</summary>
+        <summary lang="en_GB">Spanish / English bilingual repository for Red Light (with Nebula)</summary>
+        <description lang="es_ES">Actualizaciones automáticas de Red Light con interfaz bilingüe Español / Inglés (selector en Contenido → General) y soporte oficial de Nebula.</description>
+        <description lang="en_GB">Automatic updates of Red Light with bilingual English / Spanish UI (toggle under Content → General) and official Nebula support.</description>
+        <platform>all</platform>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>

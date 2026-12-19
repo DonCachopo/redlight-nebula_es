@@ -1,0 +1,12 @@
+{
+  "upstream_version": "3.3.9",
+  "revision": 1,
+  "published_version": "3.3.9.1",
+  "stats": {
+    "py_files": 165,
+    "xml_files": 22,
+    "setting_ids": 407,
+    "untranslated_labels": 0,
+    "untranslated_descs": 0
+  }
+}

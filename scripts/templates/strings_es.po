@@ -1,0 +1,21 @@
+# Kodi Media Center language file
+# Addon Name: Red Light
+# Addon id: plugin.video.redlight
+msgid ""
+msgstr ""
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "General"
+
+msgctxt "#32001"
+msgid "Red Light uses its own settings window."
+msgstr "Red Light utiliza su propia ventana de ajustes."
+
+msgctxt "#32002"
+msgid "Open Red Light Settings..."
+msgstr "Abrir ajustes de Red Light..."
