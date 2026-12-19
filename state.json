@@ -1,7 +1,7 @@
 {
   "upstream_version": "3.3.9",
-  "revision": 1,
-  "published_version": "3.3.9.1",
+  "revision": 2,
+  "published_version": "3.3.9.2",
   "stats": {
     "py_files": 165,
     "xml_files": 22,
