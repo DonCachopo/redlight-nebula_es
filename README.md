@@ -64,6 +64,9 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
    - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
 5. *(Opcional — Skins)* Dentro de **`Red Light ES Repo → Apariencia → Skin`** también tienes disponibles las skins actualizadas **Nimbus Plus** y **Arctic Fuse 3** (con todas sus dependencias incluidas).
 
+> [!IMPORTANT]
+> **Si ya tenías instalado el repositorio original de Red Light (*The Red Repo*):** te recomendamos **desactivarlo o desinstalarlo** en Kodi (*Add-ons → Mis add-ons → Repositorios de add-ons → The Red Repo → Desactivar / Desinstalar*). Así evitarás que, cuando el autor saque una versión nueva, Kodi sobrescriba temporalmente tu versión en español con la versión oficial solo en inglés antes de que este repositorio publique la actualización traducida.
+
 ---
 
 ## Paso 5 — Idioma en Español 🇪🇸 (y sinopsis de TMDb)
@@ -98,13 +101,13 @@ Esta edición de Red Light **ya viene en Español por defecto** nada más instal
 <details>
 <summary><b>¿Cómo se actualiza el addon cuando el autor saca una versión nueva?</b></summary>
 
-No tienes que hacer nada. Este repositorio revisa automáticamente el repositorio oficial de Red Light (y el de a4kSubtitles) cada 6 horas. Cuando sale una versión nueva, aplica nuestra traducción al español, verifica que todo funcione sin errores y publica la actualización automáticamente para que **Kodi la instale sola**.
+No tienes que hacer nada. Este repositorio revisa automáticamente las versiones oficiales de **Red Light**, **a4kSubtitles**, **Nimbus Plus** y **Arctic Fuse 3** cada 6 horas. Cuando sale una versión nueva de Red Light, aplica nuestra traducción al español, verifica que todo funcione sin errores y publica la actualización automáticamente para que **Kodi la instale sola**.
 </details>
 
 <details>
 <summary><b>Ya tenía el Red Light original instalado, ¿perderé mis cuentas o widgets?</b></summary>
 
-No. Este mod utiliza el mismo identificador (`plugin.video.redlight`), por lo que conserva intactas todas tus cuentas Debrid, Trakt/Simkl, widgets y configuraciones previas.
+No. Este mod utiliza el mismo identificador (`plugin.video.redlight`), por lo que conserva intactas todas tus cuentas Debrid, Trakt/Simkl, widgets y configuraciones previas. Eso sí, **recuerda desactivar o desinstalar *The Red Repo*** (*Add-ons → Mis add-ons → Repositorios de add-ons*) para que el repositorio original no sobrescriba la versión traducida cuando haya una actualización.
 </details>
 
 <details>
