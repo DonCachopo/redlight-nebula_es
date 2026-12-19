@@ -85,8 +85,8 @@ def rebuild_repository(root_dir):
 
     # Build repo/addons.xml + repo/addons.xml.md5 from all addon subdirectories in repo/
     addon_xml_blocks = []
-    rl_zip_rel = None
     rl_version = None
+    extra_zip_links = []
     for entry in sorted(os.listdir(repo_root)):
         sub = os.path.join(repo_root, entry)
         ax = os.path.join(sub, 'addon.xml')
@@ -100,9 +100,10 @@ def rebuild_repository(root_dir):
             m = re.search(r'\bversion="([^"]+)"', raw)
             if m:
                 rl_version = m.group(1)
+        if entry != REPO_ADDON_ID:
             zips = sorted(f for f in os.listdir(sub) if f.endswith('.zip'))
             if zips:
-                rl_zip_rel = f'repo/plugin.video.redlight/{zips[-1]}'
+                extra_zip_links.append((f'repo/{entry}/{zips[-1]}', zips[-1]))
 
     addons_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + '\n'.join(addon_xml_blocks) + '\n</addons>\n'
     ET.fromstring(addons_xml)
@@ -116,9 +117,8 @@ def rebuild_repository(root_dir):
 
     # Write Kodi File Manager compatible index.html at site root
     links = [f'<li><a href="{repo_zip_name}">{repo_zip_name}</a></li>']
-    if rl_zip_rel:
-        rl_zip_name = os.path.basename(rl_zip_rel)
-        links.append(f'<li><a href="{rl_zip_rel}">{rl_zip_name}</a></li>')
+    for rel_href, label in extra_zip_links:
+        links.append(f'<li><a href="{rel_href}">{label}</a></li>')
 
     index_html = (
         '<!DOCTYPE html>\n'

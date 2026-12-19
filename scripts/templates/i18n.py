@@ -614,10 +614,10 @@ def ui_language():
 		return lang
 	try:
 		from caches.settings_cache import get_setting
-		lang = (get_setting('redlight.ui.language', 'en') or 'en').strip().lower()
+		lang = (get_setting('redlight.ui.language', 'es') or 'es').strip().lower()
 	except Exception:
-		lang = 'en'
-	return 'es' if lang == 'es' else 'en'
+		lang = 'es'
+	return 'en' if lang == 'en' else 'es'
 
 
 def is_spanish():

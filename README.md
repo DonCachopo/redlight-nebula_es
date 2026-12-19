@@ -1,31 +1,132 @@
-# Red Light ES — Repositorio de Kodi (Bilingüe EN/ES)
+# 🎬 Red Light ES + Nebula para Kodi — Guía paso a paso
 
-Repositorio automático de Kodi para **Red Light** (`plugin.video.redlight`) con soporte bilingüe **Inglés / Español** (inglés por defecto, selector arriba del todo en **Content → General → Addon Interface Language**) sobre las versiones oficiales de *The Red Wizard* (incluyendo soporte oficial de **Nebula** desde la v3.3.9).
+Bienvenido al repositorio oficial de **Red Light (Edición Bilingüe Español / Inglés)** para **Kodi**, con soporte integrado de **Nebula** y **a4kSubtitles**, mantenido y actualizado automáticamente.
 
-## Instalar en Kodi
+> [!TIP]
+> **¿Es tu primera vez con Kodi?** Sigue los pasos en orden, sin saltarte ninguno. Tardarás unos **3 minutos** y después el addon se actualizará solo.
 
-1. En Kodi ve a **Ajustes (⚙️) → Explorador de archivos → Añadir fuente**.
-2. Introduce exactamente esta dirección:
-   ```
+---
+
+## 📋 Qué necesitas antes de empezar
+- **Kodi 20 (Nexus), 21 (Omega) o superior** instalado en tu TV, Android TV, Fire Stick, PC, etc.
+- Una cuenta de **AllDebrid** *(necesaria para reproducir enlaces de Nebula y torrents cacheados)* u otro servicio Debrid compatible (Real-Debrid, TorBox, Premiumize, Offcloud).
+
+---
+
+## Paso 1 — Activar «Orígenes desconocidos» en Kodi
+
+Kodi bloquea por defecto la instalación de complementos externos. Para permitirlo:
+
+1. Abre **Kodi** y pulsa el icono del **engranaje ⚙️ (Ajustes)** arriba a la izquierda.
+2. Entra en **Sistema** → **Add-ons** (en el menú izquierdo).
+3. Activa la opción **Orígenes desconocidos**.
+4. Cuando aparezca el aviso, pulsa **Sí**.
+5. *(Recomendado)* Justo debajo, en **Actualizar add-ons oficiales desde**, elige **Cualquier repositorio** para que Kodi pueda instalar dependencias automáticamente.
+
+---
+
+## Paso 2 — Añadir la fuente del repositorio
+
+1. Vuelve a **Ajustes ⚙️** y entra en **Explorador de archivos**.
+2. Pulsa en **Añadir fuente** (dos veces si es necesario) y luego en **`<Ninguno>`**.
+3. Escribe exactamente esta dirección *(respeta las minúsculas y el guion bajo)*:
+   ```text
    https://doncachopo.github.io/redlight-nebula_es/
    ```
-   y ponle un nombre (por ejemplo `Red Light ES`).
-3. Ve a **Add-ons → Instalar desde archivo ZIP → Red Light ES** e instala **`repository.redlight.es-1.0.0.zip`**.
-4. Ve a **Instalar desde repositorio → Red Light ES Repo → Add-ons de vídeo → Red Light** e instala/actualiza.
-5. Para cambiar al español dentro del addon: **Settings → Content → General → Addon Interface Language → Español** (se aplica al instante).
+4. Pulsa **OK**.
+5. En el recuadro inferior (**Ingrese un nombre para esta fuente de medios**), escribe un nombre fácil de recordar, por ejemplo:
+   ```text
+   Red Light ES
+   ```
+6. Pulsa **OK** para guardar.
 
-## Cómo funciona la actualización automática
+---
 
-El workflow [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) se ejecuta automáticamente cada 6 horas (y también se puede lanzar a mano desde la pestaña **Actions → Sync Red Light ES → Run workflow**):
+## Paso 3 — Instalar el repositorio en Kodi
 
-1. Consulta `addons.xml` en el repositorio oficial de Red Light (`repo.redwizard.xyz`).
-2. Si hay una versión nueva (`X.Y.Z`), descarga el ZIP oficial y aplica los parches de traducción al español.
-3. Si el autor añadió opciones o textos nuevos y tienes configurada la clave gratuita `GEMINI_API_KEY`, los traduce automáticamente al español y los guarda en `scripts/translations/*.json`.
-4. Valida todos los archivos `.py` y `.xml`. Si algún cambio grande rompiera un enganche, **aborta sin publicar nada roto** y abre un Issue en GitHub para avisarte.
-5. Publica el nuevo ZIP (`X.Y.Z.1`) y regenera `repo/addons.xml` y `repo/addons.xml.md5` para que Kodi actualice solo.
+1. Vuelve a la pantalla principal de Kodi y entra en **Add-ons** (menú izquierdo).
+2. Pulsa el icono de la **caja abierta 📦** arriba a la izquierda (*Navegador de add-ons*).
+3. Selecciona **Instalar desde archivo ZIP** *(si aparece un aviso, pulsa **Sí**)*.
+4. Selecciona la fuente **`Red Light ES`** que acabas de crear.
+5. Pulsa sobre **`repository.redlight.es-1.0.0.zip`**.
+6. Espera unos segundos hasta ver arriba a la derecha la notificación: **«Red Light ES Repo — Add-on instalado»**.
 
-## Activar traducción automática de futuras opciones nuevas (opcional, gratis)
+---
 
-1. Crea una clave API gratuita en [Google AI Studio](https://aistudio.google.com/apikey).
-2. En este repositorio de GitHub ve a **Settings → Secrets and variables → Actions → New repository secret**.
-3. Nombre: `GEMINI_API_KEY` — Valor: tu clave API → **Add secret**.
+## Paso 4 — Instalar Red Light (y a4kSubtitles)
+
+1. En esa misma pantalla (*Navegador de add-ons*), selecciona **Instalar desde repositorio**.
+2. Entra en **`Red Light ES Repo`**.
+3. Para instalar **Red Light**:
+   - Entra en **Add-ons de vídeo** → **Red Light** → pulsa **Instalar**.
+   - Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light — Add-on instalado»**.
+4. *(Opcional, muy recomendado para subtítulos)* Vuelve atrás dentro de **`Red Light ES Repo`**:
+   - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
+
+---
+
+## Paso 5 — Idioma en Español 🇪🇸 (y sinopsis de TMDb)
+
+Esta edición de Red Light **ya viene en Español por defecto** nada más instalarla.
+
+1. Abre **Red Light** desde **Add-ons → Add-ons de vídeo**.
+2. *(Recomendado para títulos y sinopsis en español)*: entra en **Herramientas → Ajustes → Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Spanish (es)** para que las sinopsis y títulos de películas y series también aparezcan en español.
+3. Si en cualquier momento prefieres cambiar la interfaz a inglés, la **primera opción de arriba del todo** en **Contenido → General** es **Idioma de la interfaz del addon** (*Español / English*) y se aplica al instante.
+
+---
+
+## Paso 6 — Conectar AllDebrid y activar Nebula
+
+1. Abre los **Ajustes de Red Light**.
+2. En el menú izquierdo entra en **Cuentas Debrid** *(Debrid Accounts)*.
+3. Busca el apartado **AllDebrid**:
+   - Pulsa en **Activar** (*Enable*) para habilitar AllDebrid.
+   - Pulsa en **Autorizar** (*Authorise*), escanea el código QR o introduce el código que sale en pantalla en la web de AllDebrid con tu cuenta.
+4. En cuanto AllDebrid esté autorizado y activo, justo debajo aparecerá la sección **Nebula**:
+   - Activa **Activar Nebula** (*Enable Nebula*).
+   - Al activarlo, Red Light descargará automáticamente el catálogo de Nebula (tarda unos segundos) y lo mantendrá actualizado en segundo plano según el **Intervalo de sincronización automática** (por defecto cada 2 horas).
+   - *(Opcional)* Si quieres forzar una actualización del catálogo en cualquier momento, pulsa **Sincronizar catálogo ahora**.
+
+> [!NOTE]
+> **No necesitas instalar el addon original de Nebula.** Red Light gestiona el catálogo cifrado, la clave diaria automática y la reproducción por AllDebrid de forma totalmente autónoma.
+
+---
+
+## ❓ Preguntas frecuentes
+
+<details>
+<summary><b>¿Cómo se actualiza el addon cuando el autor saca una versión nueva?</b></summary>
+
+No tienes que hacer nada. Este repositorio revisa automáticamente el repositorio oficial de Red Light (y el de a4kSubtitles) cada 6 horas. Cuando sale una versión nueva, aplica nuestra traducción al español, verifica que todo funcione sin errores y publica la actualización automáticamente para que **Kodi la instale sola**.
+</details>
+
+<details>
+<summary><b>Ya tenía el Red Light original instalado, ¿perderé mis cuentas o widgets?</b></summary>
+
+No. Este mod utiliza el mismo identificador (`plugin.video.redlight`), por lo que conserva intactas todas tus cuentas Debrid, Trakt/Simkl, widgets y configuraciones previas.
+</details>
+
+<details>
+<summary><b>¿Puedo volver al idioma inglés en cualquier momento?</b></summary>
+
+Sí: entra en **Ajustes → Contenido → General → Idioma de la interfaz del addon** y selecciona **English**. El cambio es inmediato.
+</details>
+
+<details>
+<summary><b>No me aparecen fuentes de Nebula al buscar una película o serie</b></summary>
+
+Comprueba estos 3 puntos en **Ajustes → Cuentas Debrid → AllDebrid**:
+1. Que **AllDebrid** esté **Activado** y **Autorizado**.
+2. Que **Activar Nebula** esté encendido.
+3. Pulsa **Sincronizar catálogo ahora** para asegurarte de que la base de datos local de Nebula ya se ha descargado.
+</details>
+
+---
+
+<details>
+<summary><b>🔧 Información técnica para el administrador del repositorio</b></summary>
+
+- **Workflow automático:** [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) (se ejecuta cada 6 horas o manualmente desde **Actions → Sync Red Light ES → Run workflow**).
+- **Traducción automática de futuras opciones nuevas:** gestionada mediante el secreto `GEMINI_API_KEY` en *Settings → Secrets and variables → Actions*. Las traducciones generadas se guardan automáticamente en `scripts/translations/*.json`.
+- **Seguridad ante cambios grandes:** antes de publicar se compilan todos los `.py` y se validan todos los `.xml`. Si un refactor del autor rompe un enganche, el workflow se detiene sin publicar nada roto y abre un Issue automáticamente.
+</details>

@@ -2,12 +2,19 @@
 """
 Upstream sync orchestrator for Red Light ES Kodi Repository.
 
-Checks https://repo.redwizard.xyz/redwizardrepo/main/addons.xml for a new official
-plugin.video.redlight release, downloads it, applies the ES/EN bilingual patch
-(optionally auto-translating brand-new strings via GEMINI_API_KEY), validates all
-Python & XML files, publishes the new ZIP, and rebuilds repo/addons.xml + .md5.
+1) Checks https://repo.redwizard.xyz/redwizardrepo/main/addons.xml for a new official
+   plugin.video.redlight release, downloads it, applies the ES/EN bilingual patch
+   (optionally auto-translating brand-new strings via GEMINI_API_KEY), validates all
+   Python & XML files, and publishes plugin.video.redlight-<ver>.<rev>.zip.
+2) Checks https://a4k-openproject.github.io/a4kSubtitles/packages/addons.xml for the
+   latest official service.subtitles.a4ksubtitles release, downloads its archive,
+   repackages it cleanly as service.subtitles.a4ksubtitles-<ver>.zip with explicit
+   directory entries, and mirrors it into repo/service.subtitles.a4ksubtitles/.
+3) Rebuilds repo/addons.xml, repo/addons.xml.md5, repository.redlight.es-1.0.0.zip,
+   and index.html whenever either addon updates.
 """
 import argparse
+import io
 import json
 import os
 import sys
@@ -26,6 +33,9 @@ import patch_redlight_i18n
 
 UPSTREAM_BASE = 'https://repo.redwizard.xyz/redwizardrepo/main'
 UPSTREAM_ADDONS_XML = f'{UPSTREAM_BASE}/addons.xml'
+A4K_ADDONS_XML = 'https://a4k-openproject.github.io/a4kSubtitles/packages/addons.xml'
+A4K_ARCHIVE_TMPL = 'https://github.com/a4k-openproject/a4kSubtitles/archive/service.subtitles.a4ksubtitles/service.subtitles.a4ksubtitles-{ver}.zip'
+A4K_ADDON_ID = 'service.subtitles.a4ksubtitles'
 KODI_UA = 'Kodi/21.0'
 
 
@@ -35,13 +45,13 @@ def fetch_bytes(url):
         return resp.read()
 
 
-def get_upstream_redlight_version():
-    data = fetch_bytes(UPSTREAM_ADDONS_XML)
+def get_addon_version_from_xml(addons_xml_url, addon_id):
+    data = fetch_bytes(addons_xml_url)
     root = ET.fromstring(data)
     for addon in root.findall('addon'):
-        if addon.attrib.get('id') == 'plugin.video.redlight':
+        if addon.attrib.get('id') == addon_id:
             return addon.attrib.get('version', '').strip()
-    raise RuntimeError('plugin.video.redlight not found in upstream addons.xml')
+    raise RuntimeError(f'{addon_id} not found in {addons_xml_url}')
 
 
 def load_state(state_path):
@@ -71,133 +81,225 @@ def write_gh_summary(markdown_text):
             f.write(markdown_text + '\n')
 
 
+def sync_a4ksubtitles(state, force=False):
+    """Sync latest official service.subtitles.a4ksubtitles into repo/."""
+    upstream_ver = get_addon_version_from_xml(A4K_ADDONS_XML, A4K_ADDON_ID)
+    prev_ver = state.get('a4ksubtitles_version', '')
+    a4k_repo_dir = os.path.join(ROOT_DIR, 'repo', A4K_ADDON_ID)
+    out_zip_name = f'{A4K_ADDON_ID}-{upstream_ver}.zip'
+    out_zip_path = os.path.join(a4k_repo_dir, out_zip_name)
+
+    print(f'[INFO] Upstream {A4K_ADDON_ID}: {upstream_ver} (last synced: {prev_ver or "none"})')
+    if not force and upstream_ver == prev_ver and os.path.isfile(out_zip_path):
+        print(f'[INFO] {A4K_ADDON_ID} already up to date.')
+        return False, upstream_ver
+
+    archive_url = A4K_ARCHIVE_TMPL.format(ver=upstream_ver)
+    print(f'[INFO] Downloading {archive_url} ...')
+    raw_zip = fetch_bytes(archive_url)
+
+    os.makedirs(a4k_repo_dir, exist_ok=True)
+    skip_top = {'.github', '.gitignore', 'packages', 'tests'}
+
+    # Repackage GitHub archive cleanly with top-level folder service.subtitles.a4ksubtitles/
+    with zipfile.ZipFile(io.BytesIO(raw_zip), 'r') as z_in:
+        names = z_in.namelist()
+        if not names or '/' not in names[0]:
+            raise RuntimeError('Unexpected a4kSubtitles archive structure')
+        prefix = names[0].split('/', 1)[0] + '/'
+
+        seen_dirs = set()
+        tmp_zip_path = out_zip_path + '.tmp'
+        with zipfile.ZipFile(tmp_zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z_out:
+            def _ensure_dir(d):
+                d = d.rstrip('/') + '/'
+                if d not in seen_dirs:
+                    seen_dirs.add(d)
+                    zi = zipfile.ZipInfo(d)
+                    zi.external_attr = (0o40755 << 16) | 0x10
+                    z_out.writestr(zi, '')
+
+            _ensure_dir(A4K_ADDON_ID)
+            for info in z_in.infolist():
+                if not info.filename.startswith(prefix):
+                    continue
+                rel = info.filename[len(prefix):]
+                if not rel:
+                    continue
+                top_seg = rel.split('/', 1)[0]
+                if top_seg in skip_top or '__pycache__' in rel or rel.endswith(('.pyc', '.pyo')):
+                    continue
+                if info.is_dir():
+                    _ensure_dir(f'{A4K_ADDON_ID}/{rel}')
+                else:
+                    parent = os.path.dirname(rel)
+                    if parent:
+                        acc = A4K_ADDON_ID
+                        for part in parent.split('/'):
+                            acc = f'{acc}/{part}'
+                            _ensure_dir(acc)
+                    z_out.writestr(f'{A4K_ADDON_ID}/{rel}', z_in.read(info.filename))
+
+        # Validate repackaged ZIP and extract repo metadata + artwork
+        with zipfile.ZipFile(tmp_zip_path, 'r') as z_check:
+            bad = z_check.testzip()
+            if bad is not None:
+                raise RuntimeError(f'Corrupt a4kSubtitles zip member: {bad}')
+            ax_bytes = z_check.read(f'{A4K_ADDON_ID}/addon.xml')
+            ET.fromstring(ax_bytes)
+            with open(os.path.join(a4k_repo_dir, 'addon.xml'), 'wb') as f:
+                f.write(ax_bytes)
+            for asset in ('icon.png', 'screenshot-01.png', 'screenshot-02.png', 'screenshot-03.png'):
+                src_member = f'{A4K_ADDON_ID}/{asset}'
+                if src_member in z_check.namelist():
+                    with open(os.path.join(a4k_repo_dir, asset), 'wb') as f:
+                        f.write(z_check.read(src_member))
+
+        # Remove older zip versions and commit new zip
+        for fn in os.listdir(a4k_repo_dir):
+            if fn.endswith('.zip') and fn != out_zip_name:
+                os.remove(os.path.join(a4k_repo_dir, fn))
+        os.replace(tmp_zip_path, out_zip_path)
+
+    print(f'[OK] Mirrored {A4K_ADDON_ID} {upstream_ver} -> {out_zip_name}')
+    return True, upstream_ver
+
+
 def main():
-    ap = argparse.ArgumentParser(description='Sync official Red Light release and build bilingual ES/EN Kodi repo')
-    ap.add_argument('--force', action='store_true', help='Rebuild even if upstream version matches state.json')
-    ap.add_argument('--revision', type=int, default=None, help='Override 4th version segment (e.g. 2 -> 3.3.9.2)')
-    ap.add_argument('--local-zip', default='', help='Optional local official zip path instead of downloading')
+    ap = argparse.ArgumentParser(description='Sync Red Light (ES/EN) and a4kSubtitles into Kodi repo')
+    ap.add_argument('--force', action='store_true', help='Rebuild even if upstream versions match state.json')
+    ap.add_argument('--revision', type=int, default=None, help='Override Red Light 4th version segment (e.g. 2 -> 3.3.9.2)')
+    ap.add_argument('--local-zip', default='', help='Optional local official Red Light zip path instead of downloading')
     args = ap.parse_args()
 
     state_path = os.path.join(ROOT_DIR, 'state.json')
     state = load_state(state_path)
 
+    # --- 1. Red Light (ES/EN bilingual) ---
     if args.local_zip:
         with zipfile.ZipFile(args.local_zip, 'r') as zf:
             ax = ET.fromstring(zf.read('plugin.video.redlight/addon.xml'))
             upstream_ver = ax.attrib['version'].strip()
     else:
-        upstream_ver = get_upstream_redlight_version()
+        upstream_ver = get_addon_version_from_xml(UPSTREAM_ADDONS_XML, 'plugin.video.redlight')
 
     prev_upstream = state.get('upstream_version', '')
     prev_rev = int(state.get('revision', 0))
+    rl_updated = False
+    rl_stats = None
+    published_ver = state.get('published_version', '')
 
     print(f'[INFO] Upstream plugin.video.redlight: {upstream_ver} (last synced: {prev_upstream or "none"})')
 
-    if not args.force and upstream_ver == prev_upstream:
-        print('[INFO] Already up to date. Nothing to do.')
+    if args.force or upstream_ver != prev_upstream:
+        if args.revision is not None:
+            rev = args.revision
+        elif upstream_ver == prev_upstream:
+            rev = prev_rev + 1
+        else:
+            rev = 1
+
+        published_ver = f'{upstream_ver}.{rev}'
+        print(f'[INFO] Building bilingual release: {published_ver} (from official {upstream_ver})')
+
+        rl_repo_dir = os.path.join(ROOT_DIR, 'repo', 'plugin.video.redlight')
+        os.makedirs(rl_repo_dir, exist_ok=True)
+        out_zip_name = f'plugin.video.redlight-{published_ver}.zip'
+        out_zip_path = os.path.join(rl_repo_dir, out_zip_name)
+        api_key = os.environ.get('GEMINI_API_KEY', '').strip()
+
+        with tempfile.TemporaryDirectory(prefix='rl_sync_') as tmp:
+            if args.local_zip:
+                src_zip = args.local_zip
+            else:
+                zip_url = f'{UPSTREAM_BASE}/plugin.video.redlight/plugin.video.redlight-{upstream_ver}.zip'
+                print(f'[INFO] Downloading {zip_url} ...')
+                src_zip = os.path.join(tmp, f'plugin.video.redlight-{upstream_ver}.zip')
+                with open(src_zip, 'wb') as f:
+                    f.write(fetch_bytes(zip_url))
+
+            tmp_out_zip = os.path.join(tmp, out_zip_name)
+            rl_stats = patch_redlight_i18n.patch_zip(
+                input_zip=src_zip,
+                output_zip=tmp_out_zip,
+                published_version=published_ver,
+                translations_dir=os.path.join(SCRIPTS_DIR, 'translations'),
+                templates_dir=os.path.join(SCRIPTS_DIR, 'templates'),
+                api_key=api_key,
+                save_dicts=True,
+            )
+
+            for fn in os.listdir(rl_repo_dir):
+                if fn.endswith('.zip') and fn != out_zip_name:
+                    os.remove(os.path.join(rl_repo_dir, fn))
+
+            with open(tmp_out_zip, 'rb') as r, open(out_zip_path, 'wb') as w:
+                w.write(r.read())
+
+            with zipfile.ZipFile(out_zip_path, 'r') as zf:
+                with open(os.path.join(rl_repo_dir, 'addon.xml'), 'wb') as f:
+                    f.write(zf.read('plugin.video.redlight/addon.xml'))
+                for src_asset, dst_rel in (
+                    ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'icon.png'),
+                    ('plugin.video.redlight/resources/media/fanart.jpg', 'fanart.jpg'),
+                    ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'resources/media/addon_icons/icon.png'),
+                    ('plugin.video.redlight/resources/media/fanart.jpg', 'resources/media/fanart.jpg'),
+                ):
+                    if src_asset in zf.namelist():
+                        dst_full = os.path.join(rl_repo_dir, *dst_rel.split('/'))
+                        os.makedirs(os.path.dirname(dst_full), exist_ok=True)
+                        with open(dst_full, 'wb') as f:
+                            f.write(zf.read(src_asset))
+
+        state['upstream_version'] = upstream_ver
+        state['revision'] = rev
+        state['published_version'] = published_ver
+        state['stats'] = {
+            'py_files': rl_stats['py_files'],
+            'xml_files': rl_stats['xml_files'],
+            'setting_ids': rl_stats['setting_ids'],
+            'untranslated_labels': len(rl_stats['untranslated_labels']),
+            'untranslated_descs': len(rl_stats['untranslated_descs']),
+        }
+        rl_updated = True
+    else:
+        print('[INFO] plugin.video.redlight already up to date.')
+
+    # --- 2. a4kSubtitles (official mirror) ---
+    a4k_updated, a4k_ver = sync_a4ksubtitles(state, force=args.force)
+    if a4k_updated:
+        state['a4ksubtitles_version'] = a4k_ver
+
+    # --- 3. Rebuild repo index if anything changed ---
+    if not rl_updated and not a4k_updated:
+        print('[INFO] All addons are up to date. Nothing to do.')
         write_gh_output('updated', 'false')
-        write_gh_summary(f'### Red Light ES Sync\n- Official version `{upstream_ver}` is already synced as `{state.get("published_version")}`.')
+        write_gh_summary(
+            f'### Red Light ES Sync\n'
+            f'- `plugin.video.redlight`: `{published_ver}` (oficial `{upstream_ver}`) — al día\n'
+            f'- `service.subtitles.a4ksubtitles`: `{a4k_ver}` — al día'
+        )
         return
 
-    if args.revision is not None:
-        rev = args.revision
-    elif upstream_ver == prev_upstream:
-        rev = prev_rev + 1
-    else:
-        rev = 1
-
-    published_ver = f'{upstream_ver}.{rev}'
-    print(f'[INFO] Building bilingual release: {published_ver} (from official {upstream_ver})')
-
-    rl_repo_dir = os.path.join(ROOT_DIR, 'repo', 'plugin.video.redlight')
-    os.makedirs(rl_repo_dir, exist_ok=True)
-    out_zip_name = f'plugin.video.redlight-{published_ver}.zip'
-    out_zip_path = os.path.join(rl_repo_dir, out_zip_name)
-
-    api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-
-    with tempfile.TemporaryDirectory(prefix='rl_sync_') as tmp:
-        if args.local_zip:
-            src_zip = args.local_zip
-        else:
-            zip_url = f'{UPSTREAM_BASE}/plugin.video.redlight/plugin.video.redlight-{upstream_ver}.zip'
-            print(f'[INFO] Downloading {zip_url} ...')
-            src_zip = os.path.join(tmp, f'plugin.video.redlight-{upstream_ver}.zip')
-            with open(src_zip, 'wb') as f:
-                f.write(fetch_bytes(zip_url))
-
-        tmp_out_zip = os.path.join(tmp, out_zip_name)
-        stats = patch_redlight_i18n.patch_zip(
-            input_zip=src_zip,
-            output_zip=tmp_out_zip,
-            published_version=published_ver,
-            translations_dir=os.path.join(SCRIPTS_DIR, 'translations'),
-            templates_dir=os.path.join(SCRIPTS_DIR, 'templates'),
-            api_key=api_key,
-            save_dicts=True,
-        )
-
-        # Remove older zip versions in repo/plugin.video.redlight/ to keep git lean
-        for fn in os.listdir(rl_repo_dir):
-            if fn.endswith('.zip') and fn != out_zip_name:
-                os.remove(os.path.join(rl_repo_dir, fn))
-
-        # Copy validated zip & extract addon.xml, icon.png, fanart.jpg for Kodi repo metadata
-        with open(tmp_out_zip, 'rb') as r, open(out_zip_path, 'wb') as w:
-            w.write(r.read())
-
-        with zipfile.ZipFile(out_zip_path, 'r') as zf:
-            with open(os.path.join(rl_repo_dir, 'addon.xml'), 'wb') as f:
-                f.write(zf.read('plugin.video.redlight/addon.xml'))
-            for src_asset, dst_rel in (
-                ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'icon.png'),
-                ('plugin.video.redlight/resources/media/fanart.jpg', 'fanart.jpg'),
-                ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'resources/media/addon_icons/icon.png'),
-                ('plugin.video.redlight/resources/media/fanart.jpg', 'resources/media/fanart.jpg'),
-            ):
-                if src_asset in zf.namelist():
-                    dst_full = os.path.join(rl_repo_dir, *dst_rel.split('/'))
-                    os.makedirs(os.path.dirname(dst_full), exist_ok=True)
-                    with open(dst_full, 'wb') as f:
-                        f.write(zf.read(src_asset))
-
-    # Rebuild repo/addons.xml, repo/addons.xml.md5, repository.redlight.es-1.0.0.zip, and index.html
     generate_repo.rebuild_repository(ROOT_DIR)
-
-    # Save state.json
-    new_state = {
-        'upstream_version': upstream_ver,
-        'revision': rev,
-        'published_version': published_ver,
-        'stats': {
-            'py_files': stats['py_files'],
-            'xml_files': stats['xml_files'],
-            'setting_ids': stats['setting_ids'],
-            'untranslated_labels': len(stats['untranslated_labels']),
-            'untranslated_descs': len(stats['untranslated_descs']),
-        },
-    }
-    save_state(state_path, new_state)
+    save_state(state_path, state)
 
     write_gh_output('updated', 'true')
     write_gh_output('upstream_version', upstream_ver)
     write_gh_output('published_version', published_ver)
+    write_gh_output('a4ksubtitles_version', a4k_ver)
 
-    untr_note = ''
-    if stats['untranslated_labels'] or stats['untranslated_descs']:
-        untr_note = (
-            f'\n- **Pendientes de traducir** (añade `GEMINI_API_KEY` en Secrets para traducirlas automáticamente): '
-            f'{len(stats["untranslated_labels"])} etiquetas, {len(stats["untranslated_descs"])} descripciones'
+    lines = ['### Red Light ES Repo actualizado']
+    if rl_updated and rl_stats:
+        lines.append(
+            f'- **Red Light:** `{published_ver}` (oficial `{upstream_ver}`) — '
+            f'`{rl_stats["py_files"]}` `.py`, `{rl_stats["xml_files"]}` `.xml`, `{rl_stats["setting_ids"]}` ajustes '
+            f'(Gemini: +{rl_stats["new_translated_labels"]} etiquetas, +{rl_stats["new_translated_descs"]} descripciones)'
         )
-    summary = (
-        f'### Red Light ES publicado: `{published_ver}` (oficial `{upstream_ver}`)\n'
-        f'- Python validados: `{stats["py_files"]}` | XML validados: `{stats["xml_files"]}` | Ajustes: `{stats["setting_ids"]}`\n'
-        f'- Traducidos automáticamente vía Gemini: `{stats["new_translated_labels"]}` etiquetas, `{stats["new_translated_descs"]}` descripciones'
-        f'{untr_note}'
-    )
-    write_gh_summary(summary)
-    print(f'[OK] Synced Red Light {upstream_ver} -> {published_ver} successfully!')
-    print(json.dumps(stats, ensure_ascii=False, indent=2))
+    if a4k_updated:
+        lines.append(f'- **a4kSubtitles:** `{a4k_ver}` (espejo oficial)')
+    write_gh_summary('\n'.join(lines))
+    print('[OK] Repository sync finished successfully!')
 
 
 if __name__ == '__main__':

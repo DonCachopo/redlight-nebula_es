@@ -72,8 +72,13 @@ def gemini_translate_batch(strings, api_key, kind='settings UI'):
     models = ('gemini-2.5-flash', 'gemini-2.0-flash')
     last_err = None
     for model in models:
-        url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}'
-        req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}, method='POST')
+        url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key},
+            method='POST',
+        )
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 body = json.loads(resp.read().decode('utf-8'))
@@ -225,7 +230,7 @@ def build_settings_xmls(skin_dir, labels_es, descs_es, api_key=''):
         '                          <property name="setting_label">Addon Interface Language</property>\n'
         '                          <property name="setting_type">action</property>\n'
         '                          <property name="setting_value">$INFO[Window(10000).Property(redlight.ui.language_name)]</property>\n'
-        '                          <property name="setting_description">Choose the language for Red Light menus, dialogs, and settings (English or Spanish). Changes apply immediately. Default English.</property>\n'
+        '                          <property name="setting_description">Choose the language for Red Light menus, dialogs, and settings (Spanish or English). Changes apply immediately. Default Spanish.</property>\n'
         '                          <property name="setting_mode">set_from_list</property>\n'
         '                          <property name="setting_id">ui.language</property>\n'
         '                          <onclick>noop</onclick>\n'
@@ -440,9 +445,9 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '\tdefaultsettings_ids = _defaultsettings_ids(d_settings)\n'
         '\tdefaults_map = _get_defaults_map()\n'
         '\tcurrentsettings = settings_cache.get_all()\n'
-        "\tui_lang_val = currentsettings.get('ui.language') or 'en'\n"
+        "\tui_lang_val = currentsettings.get('ui.language') or 'es'\n"
         "\tif ui_lang_val not in ('es', 'en'):\n"
-        "\t\tui_lang_val = 'en'\n"
+        "\t\tui_lang_val = 'es'\n"
         "\tkodi_utils.set_property('redlight.ui.language', ui_lang_val)\n"
         '\ttry:\n'
         '\t\tfrom modules.i18n import publish_xml_labels\n'
@@ -471,7 +476,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         sc_text,
         "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'en'},",
         "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'en'},\n"
-        "{'setting_id': 'ui.language', 'setting_type': 'action', 'setting_default': 'en', 'settings_options': {'en': 'English', 'es': 'Español'}},",
+        "{'setting_id': 'ui.language', 'setting_type': 'action', 'setting_default': 'es', 'settings_options': {'es': 'Español', 'en': 'English'}},",
         'settings_cache.default_settings',
     )
     open(sc_path, 'w', encoding='utf-8').write(sc_text)
