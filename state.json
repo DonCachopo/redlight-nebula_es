@@ -9,5 +9,21 @@
     "untranslated_labels": 0,
     "untranslated_descs": 0
   },
-  "a4ksubtitles_version": "3.26.1"
+  "a4ksubtitles_version": "3.26.1",
+  "nimbus_versions": {
+    "script.nimbus.helper": "0.1.04",
+    "skin.nimbus": "0.2.14"
+  },
+  "arctic_fuse_3_versions": {
+    "plugin.video.themoviedb.helper": "6.22.9",
+    "resource.font.inter.unicode": "0.0.2",
+    "resource.images.arctic.splash": "1.2.0",
+    "script.module.infotagger": "0.1.0",
+    "script.module.jurialmunkey": "0.2.41",
+    "script.skinvariables": "2.3.23",
+    "script.texturemaker": "0.2.11",
+    "skin.arctic.fuse.3": "3.8.6",
+    "skin.arctic.fuse.3 (piers)": "3.8.6"
+  },
+  "repo_addon_version": "1.1.0"
 }
