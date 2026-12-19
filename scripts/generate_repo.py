@@ -17,7 +17,7 @@ GITHUB_USER = 'DonCachopo'
 GITHUB_REPO = 'redlight-nebula_es'
 PAGES_BASE = f'https://{GITHUB_USER.lower()}.github.io/{GITHUB_REPO}'
 REPO_ADDON_ID = 'repository.redlight.es'
-REPO_ADDON_VERSION = '1.0.0'
+REPO_ADDON_VERSION = '1.1.0'
 
 
 def build_repo_addon_xml():
@@ -30,12 +30,27 @@ def build_repo_addon_xml():
         f'            <checksum>{PAGES_BASE}/repo/addons.xml.md5</checksum>\n'
         f'            <datadir zip="true">{PAGES_BASE}/repo/</datadir>\n'
         '        </dir>\n'
+        '        <dir>\n'
+        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_common/addons.xml</info>\n'
+        f'            <checksum>{PAGES_BASE}/repo/jurial_common/addons.xml.md5</checksum>\n'
+        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/</datadir>\n'
+        '        </dir>\n'
+        '        <dir minversion="21.90.901">\n'
+        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_piers/addons.xml</info>\n'
+        f'            <checksum>{PAGES_BASE}/repo/jurial_piers/addons.xml.md5</checksum>\n'
+        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/piers/zips/</datadir>\n'
+        '        </dir>\n'
+        '        <dir minversion="20.9.1">\n'
+        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_omega/addons.xml</info>\n'
+        f'            <checksum>{PAGES_BASE}/repo/jurial_omega/addons.xml.md5</checksum>\n'
+        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/omega/zips/</datadir>\n'
+        '        </dir>\n'
         '    </extension>\n'
         '    <extension point="xbmc.addon.metadata">\n'
-        '        <summary lang="es_ES">Repositorio oficial en Español para Red Light (con Nebula)</summary>\n'
-        '        <summary lang="en_GB">Spanish / English bilingual repository for Red Light (with Nebula)</summary>\n'
-        '        <description lang="es_ES">Actualizaciones automáticas de Red Light con interfaz bilingüe Español / Inglés (selector en Contenido → General) y soporte oficial de Nebula.</description>\n'
-        '        <description lang="en_GB">Automatic updates of Red Light with bilingual English / Spanish UI (toggle under Content → General) and official Nebula support.</description>\n'
+        '        <summary lang="es_ES">Repositorio en Español para Red Light (con Nebula), a4kSubtitles y skins Nimbus Plus / Arctic Fuse 3</summary>\n'
+        '        <summary lang="en_GB">Spanish / English repository for Red Light (with Nebula), a4kSubtitles, and Nimbus Plus / Arctic Fuse 3 skins</summary>\n'
+        '        <description lang="es_ES">Actualizaciones automáticas de Red Light bilingüe (Español por defecto), a4kSubtitles y las skins Nimbus Plus y Arctic Fuse 3.</description>\n'
+        '        <description lang="en_GB">Automatic updates of bilingual Red Light (Spanish default), a4kSubtitles, and Nimbus Plus &amp; Arctic Fuse 3 skins.</description>\n'
         '        <platform>all</platform>\n'
         '        <assets>\n'
         '            <icon>icon.png</icon>\n'
@@ -79,6 +94,10 @@ def rebuild_repository(root_dir):
         f.write(repo_xml)
 
     repo_zip_name = f'{REPO_ADDON_ID}-{REPO_ADDON_VERSION}.zip'
+    for d_clean in (repo_addon_dir, root_dir):
+        for fn in os.listdir(d_clean):
+            if fn.startswith(f'{REPO_ADDON_ID}-') and fn.endswith('.zip') and fn != repo_zip_name:
+                os.remove(os.path.join(d_clean, fn))
     repo_zip_in_repo = os.path.join(repo_addon_dir, repo_zip_name)
     pack_repo_addon_zip(repo_addon_dir, repo_zip_in_repo)
     shutil.copy2(repo_zip_in_repo, os.path.join(root_dir, repo_zip_name))
@@ -100,7 +119,7 @@ def rebuild_repository(root_dir):
             m = re.search(r'\bversion="([^"]+)"', raw)
             if m:
                 rl_version = m.group(1)
-        if entry != REPO_ADDON_ID:
+        if entry in ('plugin.video.redlight', 'service.subtitles.a4ksubtitles'):
             zips = sorted(f for f in os.listdir(sub) if f.endswith('.zip'))
             if zips:
                 extra_zip_links.append((f'repo/{entry}/{zips[-1]}', zips[-1]))

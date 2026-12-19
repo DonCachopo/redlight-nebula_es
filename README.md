@@ -48,7 +48,7 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 2. Pulsa el icono de la **caja abierta 📦** arriba a la izquierda (*Navegador de add-ons*).
 3. Selecciona **Instalar desde archivo ZIP** *(si aparece un aviso, pulsa **Sí**)*.
 4. Selecciona la fuente **`Red Light ES`** que acabas de crear.
-5. Pulsa sobre **`repository.redlight.es-1.0.0.zip`**.
+5. Pulsa sobre **`repository.redlight.es-1.1.0.zip`** *(el archivo `repository.redlight.es-*.zip` más reciente)*.
 6. Espera unos segundos hasta ver arriba a la derecha la notificación: **«Red Light ES Repo — Add-on instalado»**.
 
 ---
@@ -62,6 +62,7 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
    - Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light — Add-on instalado»**.
 4. *(Opcional, muy recomendado para subtítulos)* Vuelve atrás dentro de **`Red Light ES Repo`**:
    - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
+5. *(Opcional — Skins)* Dentro de **`Red Light ES Repo → Apariencia → Skin`** también tienes disponibles las skins actualizadas **Nimbus Plus** y **Arctic Fuse 3** (con todas sus dependencias incluidas).
 
 ---
 

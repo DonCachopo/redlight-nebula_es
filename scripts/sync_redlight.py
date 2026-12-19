@@ -14,9 +14,11 @@ Upstream sync orchestrator for Red Light ES Kodi Repository.
    and index.html whenever either addon updates.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 import urllib.request
@@ -36,6 +38,9 @@ UPSTREAM_ADDONS_XML = f'{UPSTREAM_BASE}/addons.xml'
 A4K_ADDONS_XML = 'https://a4k-openproject.github.io/a4kSubtitles/packages/addons.xml'
 A4K_ARCHIVE_TMPL = 'https://github.com/a4k-openproject/a4kSubtitles/archive/service.subtitles.a4ksubtitles/service.subtitles.a4ksubtitles-{ver}.zip'
 A4K_ADDON_ID = 'service.subtitles.a4ksubtitles'
+ADAMS_BASE = 'https://raw.githubusercontent.com/adamsbuilds/repo/master/zips'
+ADAMS_ADDONS_XML = f'{ADAMS_BASE}/addons.xml'
+JURIAL_RAW_BASE = 'https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master'
 KODI_UA = 'Kodi/21.0'
 
 
@@ -165,6 +170,170 @@ def sync_a4ksubtitles(state, force=False):
     return True, upstream_ver
 
 
+def sync_nimbus_plus(state, force=False):
+    """Mirror ONLY Nimbus Plus (skin.nimbus) + its required helper (script.nimbus.helper)
+    from https://raw.githubusercontent.com/adamsbuilds/repo/master/zips/."""
+    raw_xml = fetch_bytes(ADAMS_ADDONS_XML)
+    root = ET.fromstring(raw_xml)
+    all_addons = {a.attrib['id']: a for a in root.findall('addon') if a.attrib.get('id')}
+
+    # Clean up any previously mirrored unwanted adamsbuilds skins/helpers
+    for obsolete in ('skin.existenz', 'skin.onyx', 'skin.rotary', 'skin.shortfuse', 'script.existenz.helper', 'script.shortfuse.helper'):
+        obs_dir = os.path.join(ROOT_DIR, 'repo', obsolete)
+        if os.path.isdir(obs_dir):
+            shutil.rmtree(obs_dir)
+
+    # Transitive closure starting strictly from skin.nimbus
+    queue = ['skin.nimbus'] if 'skin.nimbus' in all_addons else []
+    selected = set(queue)
+    while queue:
+        aid = queue.pop(0)
+        for imp in all_addons[aid].findall('./requires/import'):
+            dep = imp.attrib.get('addon')
+            if dep in all_addons and dep not in selected:
+                selected.add(dep)
+                queue.append(dep)
+
+    prev_map = dict(state.get('nimbus_versions') or {})
+    new_map = {}
+    updated_items = []
+
+    for aid in sorted(selected):
+        addon_elem = all_addons[aid]
+        ver = addon_elem.attrib.get('version', '').strip()
+        addon_dir = os.path.join(ROOT_DIR, 'repo', aid)
+        zip_name = f'{aid}-{ver}.zip'
+        zip_path = os.path.join(addon_dir, zip_name)
+
+        if not force and prev_map.get(aid) == ver and os.path.isfile(zip_path):
+            print(f'[INFO] Nimbus Plus {aid} {ver} already up to date.')
+            new_map[aid] = ver
+            continue
+
+        zurl = f'{ADAMS_BASE}/{aid}/{zip_name}'
+        print(f'[INFO] Downloading {zurl} ...')
+        zbytes = fetch_bytes(zurl)
+
+        os.makedirs(addon_dir, exist_ok=True)
+        tmp_zip = zip_path + '.tmp'
+        with open(tmp_zip, 'wb') as f:
+            f.write(zbytes)
+
+        with zipfile.ZipFile(tmp_zip, 'r') as zf:
+            bad = zf.testzip()
+            if bad is not None:
+                raise RuntimeError(f'Corrupt zip member in {zip_name}: {bad}')
+            members = set(zf.namelist())
+            ax_member = f'{aid}/addon.xml'
+            if ax_member not in members:
+                raise RuntimeError(f'{ax_member} missing from {zip_name}')
+            ax_bytes = zf.read(ax_member)
+            ax_root = ET.fromstring(ax_bytes)
+            with open(os.path.join(addon_dir, 'addon.xml'), 'wb') as f:
+                f.write(ax_bytes)
+
+            asset_rels = set()
+            for assets_el in ax_root.iter('assets'):
+                for child in assets_el:
+                    if child.text and child.text.strip():
+                        asset_rels.add(child.text.strip().lstrip('/'))
+            for fallback_art in ('icon.png', 'fanart.jpg'):
+                if f'{aid}/{fallback_art}' in members:
+                    asset_rels.add(fallback_art)
+            for rel in asset_rels:
+                src_m = f'{aid}/{rel}'
+                if src_m in members:
+                    dst_f = os.path.join(addon_dir, *rel.split('/'))
+                    os.makedirs(os.path.dirname(dst_f), exist_ok=True)
+                    with open(dst_f, 'wb') as f:
+                        f.write(zf.read(src_m))
+
+        for fn in os.listdir(addon_dir):
+            if fn.endswith('.zip') and fn != zip_name:
+                os.remove(os.path.join(addon_dir, fn))
+        os.replace(tmp_zip, zip_path)
+        new_map[aid] = ver
+        updated_items.append((aid, ver))
+        print(f'[OK] Mirrored Nimbus Plus {aid} {ver}')
+
+    return updated_items, new_map
+
+
+def _write_filtered_index(out_dir, elements):
+    """Write a small Kodi addons.xml + addons.xml.md5 containing only `elements`. Returns True if changed."""
+    os.makedirs(out_dir, exist_ok=True)
+    blocks = [ET.tostring(e, encoding='unicode').strip() for e in elements]
+    xml_text = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + '\n'.join(blocks) + '\n</addons>\n'
+    ET.fromstring(xml_text)
+    md5_hex = hashlib.md5(xml_text.encode('utf-8')).hexdigest()
+
+    xml_path = os.path.join(out_dir, 'addons.xml')
+    md5_path = os.path.join(out_dir, 'addons.xml.md5')
+    prev_md5 = open(md5_path, 'r', encoding='utf-8').read().strip() if os.path.isfile(md5_path) else ''
+    if prev_md5 == md5_hex and os.path.isfile(xml_path):
+        return False
+
+    with open(xml_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(xml_text)
+    with open(md5_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(md5_hex)
+    return True
+
+
+def sync_arctic_fuse_3(state, force=False):
+    """Build lightweight filtered Kodi indexes (repo/jurial_common, jurial_omega, jurial_piers)
+    exposing ONLY skin.arctic.fuse.3 and its exact required dependencies, while Kodi downloads
+    the heavy ZIPs directly from jurialmunkey's GitHub datadir (zero repo bloat!)."""
+    def _load_dir(sub):
+        data = fetch_bytes(f'{JURIAL_RAW_BASE}/{sub}/zips/addons.xml')
+        root = ET.fromstring(data)
+        return {a.attrib['id']: a for a in root.findall('addon') if a.attrib.get('id')}
+
+    common_a = _load_dir('repo')
+    omega_a = _load_dir('omega')
+    piers_a = _load_dir('piers')
+
+    # Resolve full transitive dependency closure for skin.arctic.fuse.3 across omega + common
+    merged = {k: ('common', v) for k, v in common_a.items()}
+    for k, v in omega_a.items():
+        merged[k] = ('omega', v)
+
+    target = 'skin.arctic.fuse.3'
+    if target not in merged:
+        raise RuntimeError('skin.arctic.fuse.3 not found in jurialmunkey omega repository')
+
+    queue = [target]
+    selected = {target}
+    while queue:
+        cur = queue.pop(0)
+        _, elem = merged[cur]
+        for imp in elem.findall('./requires/import'):
+            dep = imp.attrib.get('addon')
+            if dep in merged and dep not in selected:
+                selected.add(dep)
+                queue.append(dep)
+
+    common_elems = [common_a[k] for k in sorted(selected) if merged[k][0] == 'common']
+    omega_elems = [omega_a[k] for k in sorted(selected) if merged[k][0] == 'omega']
+    piers_elems = [piers_a[target]] if target in piers_a else []
+
+    c1 = _write_filtered_index(os.path.join(ROOT_DIR, 'repo', 'jurial_common'), common_elems)
+    c2 = _write_filtered_index(os.path.join(ROOT_DIR, 'repo', 'jurial_omega'), omega_elems)
+    c3 = _write_filtered_index(os.path.join(ROOT_DIR, 'repo', 'jurial_piers'), piers_elems)
+
+    new_map = {k: merged[k][1].attrib.get('version', '') for k in sorted(selected)}
+    if target in piers_a:
+        new_map['skin.arctic.fuse.3 (piers)'] = piers_a[target].attrib.get('version', '')
+
+    prev_map = state.get('arctic_fuse_3_versions') or {}
+    changed = bool(force or c1 or c2 or c3 or new_map != prev_map)
+    if changed:
+        print(f'[OK] Updated Arctic Fuse 3 filtered indexes (v{new_map.get(target)}, {len(selected)} packages total)')
+    else:
+        print(f'[INFO] Arctic Fuse 3 v{new_map.get(target)} already up to date.')
+    return changed, new_map
+
+
 def main():
     ap = argparse.ArgumentParser(description='Sync Red Light (ES/EN) and a4kSubtitles into Kodi repo')
     ap.add_argument('--force', action='store_true', help='Rebuild even if upstream versions match state.json')
@@ -270,14 +439,32 @@ def main():
     if a4k_updated:
         state['a4ksubtitles_version'] = a4k_ver
 
-    # --- 3. Rebuild repo index if anything changed ---
-    if not rl_updated and not a4k_updated:
+    # --- 3. Nimbus Plus (skin.nimbus + script.nimbus.helper) ---
+    nimbus_updated, nimbus_map = sync_nimbus_plus(state, force=args.force)
+    if nimbus_updated:
+        state['nimbus_versions'] = nimbus_map
+    state.pop('adamsbuilds_versions', None)
+
+    # --- 4. Arctic Fuse 3 (filtered jurialmunkey indexes: zero repo bloat!) ---
+    af3_updated, af3_map = sync_arctic_fuse_3(state, force=args.force)
+    if af3_updated:
+        state['arctic_fuse_3_versions'] = af3_map
+
+    # Also detect if repository addon version itself bumped (e.g. 1.0.0 -> 1.1.0)
+    repo_ver_changed = state.get('repo_addon_version') != generate_repo.REPO_ADDON_VERSION
+    if repo_ver_changed:
+        state['repo_addon_version'] = generate_repo.REPO_ADDON_VERSION
+
+    # --- 5. Rebuild repo index if anything changed ---
+    if not rl_updated and not a4k_updated and not nimbus_updated and not af3_updated and not repo_ver_changed:
         print('[INFO] All addons are up to date. Nothing to do.')
         write_gh_output('updated', 'false')
         write_gh_summary(
             f'### Red Light ES Sync\n'
             f'- `plugin.video.redlight`: `{published_ver}` (oficial `{upstream_ver}`) — al día\n'
-            f'- `service.subtitles.a4ksubtitles`: `{a4k_ver}` — al día'
+            f'- `service.subtitles.a4ksubtitles`: `{a4k_ver}` — al día\n'
+            f'- `skin.nimbus`: `{nimbus_map.get("skin.nimbus", "?")}` — al día\n'
+            f'- `skin.arctic.fuse.3`: `{af3_map.get("skin.arctic.fuse.3", "?")}` — al día'
         )
         return
 
@@ -298,6 +485,13 @@ def main():
         )
     if a4k_updated:
         lines.append(f'- **a4kSubtitles:** `{a4k_ver}` (espejo oficial)')
+    if nimbus_updated:
+        skins_str = ', '.join(f'`{aid}` `{v}`' for aid, v in nimbus_updated)
+        lines.append(f'- **Nimbus Plus:** {skins_str}')
+    if af3_updated:
+        lines.append(f'- **Arctic Fuse 3:** `{af3_map.get("skin.arctic.fuse.3", "?")}` (+ dependencias jurialmunkey)')
+    if repo_ver_changed:
+        lines.append(f'- **Repo addon:** `repository.redlight.es` `{generate_repo.REPO_ADDON_VERSION}`')
     write_gh_summary('\n'.join(lines))
     print('[OK] Repository sync finished successfully!')
 
