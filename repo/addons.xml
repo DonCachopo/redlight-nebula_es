@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.3.9.5" provider-name="[COLOR red]The Red Wizard[/COLOR]">
+<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.3.9.6" provider-name="[COLOR red]The Red Wizard[/COLOR]">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -28,14 +28,14 @@
         <forum>https://t.me/+X-lt1ZDii3I3YjA0</forum>
         <website>https://redwizard.xyz/</website> 
         <source>https://github.com/The-Red-Wizard/TheRedWizard</source>
-        <news>v3.3.9.5 (Red Light + Nebula ES sobre oficial 3.3.9):
+        <news>v3.3.9.6 (Red Light + Nebula ES sobre oficial 3.3.9):
 - Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.
 - Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).
 - Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).
 - Refresco automático de menús al cambiar de idioma.
 - Detalle completo en Herramientas &gt; Registro de cambios y utilidades.</news>
         <assets>
-            <icon>resources/media/addon_icons/icon.png</icon>
+            <icon>resources/media/addon_icons/icon_nebula.png</icon>
             <fanart>resources/media/fanart.jpg</fanart>
         </assets>
     </extension>
