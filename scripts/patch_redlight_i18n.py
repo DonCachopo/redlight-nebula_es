@@ -475,11 +475,64 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     sc_text = replace_once(
         sc_text,
         "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'en'},",
-        "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'en'},\n"
+        "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'es'},\n"
         "{'setting_id': 'ui.language', 'setting_type': 'action', 'setting_default': 'es', 'settings_options': {'es': 'Español', 'en': 'English'}},",
-        'settings_cache.default_settings',
+        'settings_cache.default_settings.meta_language',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'meta_language_display_name', 'setting_type': 'string', 'setting_default': 'English'},",
+        "{'setting_id': 'meta_language_display_name', 'setting_type': 'string', 'setting_default': 'Spanish'},",
+        'settings_cache.default_settings.meta_language_display_name',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'provider.nebula', 'setting_type': 'boolean', 'setting_default': 'false'},",
+        "{'setting_id': 'provider.nebula', 'setting_type': 'boolean', 'setting_default': 'true'},",
+        'settings_cache.default_settings.provider.nebula',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'check.nebula', 'setting_type': 'boolean', 'setting_default': 'false'},",
+        "{'setting_id': 'check.nebula', 'setting_type': 'boolean', 'setting_default': 'true'},",
+        'settings_cache.default_settings.check.nebula',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'results.sort_nebula_first', 'setting_type': 'boolean', 'setting_default': 'false'},",
+        "{'setting_id': 'results.sort_nebula_first', 'setting_type': 'boolean', 'setting_default': 'true'},",
+        'settings_cache.default_settings.results.sort_nebula_first',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'nebula.priority', 'setting_type': 'action', 'setting_default': '6', 'min_value': '1', 'max_value': '10'},",
+        "{'setting_id': 'nebula.priority', 'setting_type': 'action', 'setting_default': '1', 'min_value': '1', 'max_value': '10'},",
+        'settings_cache.default_settings.nebula.priority',
     )
     open(sc_path, 'w', encoding='utf-8').write(sc_text)
+
+    # 3b. modules/settings.py (consistent fallback defaults for Nebula & meta_language)
+    st_path = os.path.join(lib, 'modules', 'settings.py')
+    st_text = open(st_path, 'r', encoding='utf-8').read()
+    st_text = replace_once(
+        st_text,
+        "if enabled_debrids_check('ad') and get_setting('redlight.provider.nebula', 'false') == 'true':",
+        "if enabled_debrids_check('ad') and get_setting('redlight.provider.nebula', 'true') == 'true':",
+        'settings.provider.nebula_fallback',
+    )
+    st_text = replace_once(
+        st_text,
+        "nebula_priority = int(get_setting('redlight.nebula.priority', '6'))",
+        "nebula_priority = int(get_setting('redlight.nebula.priority', '1'))",
+        'settings.nebula_priority_fallback',
+    )
+    st_text = replace_once(
+        st_text,
+        "return get_setting('redlight.meta_language', 'en') or 'en'",
+        "return get_setting('redlight.meta_language', 'es') or 'es'",
+        'settings.meta_language_fallback',
+    )
+    open(st_path, 'w', encoding='utf-8').write(st_text)
 
     # 4. windows/settings_manager.py
     sm_path = os.path.join(lib, 'windows', 'settings_manager.py')
@@ -603,6 +656,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\tfrom windows.base_window import open_window\n"
         "\t\tfrom modules.i18n import is_spanish, publish_xml_labels\n"
         "\t\tclear_property('redlight.reopen_settings_section')\n"
+        "\t\tlang_changed = False\n"
         "\t\twhile True:\n"
         "\t\t\tif focus_key in section_indexes:\n"
         "\t\t\t\tset_property('redlight.settings_manager.focus_index', str(section_indexes[focus_key]))\n"
@@ -618,6 +672,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\t\treopen_section = get_property('redlight.reopen_settings_section')\n"
         "\t\t\tif not reopen_section:\n"
         "\t\t\t\tbreak\n"
+        "\t\t\tlang_changed = True\n"
         "\t\t\tclear_property('redlight.reopen_settings_section')\n"
         "\t\t\tfocus_key = str(reopen_section).strip().lower()\n"
         "\t\t\tpanel = None\n"
@@ -626,7 +681,12 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\trelease_settings_opening(opening_token)\n"
         "\t\tclear_property('redlight.reopen_settings_section')\n"
         "\t\tclear_property('redlight.settings_manager.focus_index')\n"
-        "\t\tclear_property('redlight.settings_manager.focus_panel')",
+        "\t\tclear_property('redlight.settings_manager.focus_panel')\n"
+        "\t\tif lang_changed:\n"
+        "\t\t\ttry: clear_plugin_dir_cache()\n"
+        "\t\t\texcept: pass\n"
+        "\t\t\ttry: container_refresh()\n"
+        "\t\t\texcept: pass",
         'kodi_utils.open_settings',
     )
     ku_text = replace_once(
@@ -730,6 +790,18 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '\t\t\t\telse: cm_items = [folder_item]\n'
         '\t\t\tlistitem.addContextMenuItems(tr_cm(cm_items))',
         'navigator.add',
+    )
+    nav_text = replace_once(
+        nav_text,
+        "self.end_directory(cache_to_disc=bool(results), skip_view_mode=(self.list_name == 'RootList'))",
+        "self.end_directory(cache_to_disc=False, skip_view_mode=(self.list_name == 'RootList'))",
+        'navigator.main.cache_to_disc',
+    )
+    nav_text = replace_once(
+        nav_text,
+        "def end_directory(self, cache_to_disc=True, update_listing=False, skip_view_mode=False, content=None, view_type='view.main'):",
+        "def end_directory(self, cache_to_disc=False, update_listing=False, skip_view_mode=False, content=None, view_type='view.main'):",
+        'navigator.end_directory.cache_to_disc',
     )
     open(nav_path, 'w', encoding='utf-8').write(nav_text)
 

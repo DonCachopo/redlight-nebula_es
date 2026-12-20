@@ -69,27 +69,24 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 
 ---
 
-## Paso 5 — Idioma en Español 🇪🇸 (y sinopsis de TMDb)
+## Paso 5 — Idioma en Español 🇪🇸 (ya preconfigurado)
 
-Esta edición de Red Light **ya viene en Español por defecto** nada más instalarla.
+Esta edición de Red Light **ya viene configurada en Español por defecto** nada más instalarla: tanto los **menús y ajustes** como el **idioma de metadatos de TMDb** (títulos y sinopsis en español).
 
-1. Desde la pantalla principal de Kodi, ve a **Add-ons → Add-ons de vídeo** y **entra en el addon Red Light**.
-2. *(Recomendado para títulos y sinopsis en español)*: dentro del addon **Red Light**, entra en **Herramientas → Ajustes: Red Light → Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Spanish (es)** para que las sinopsis y títulos de películas y series también aparezcan en español.
-3. Si en cualquier momento prefieres cambiar la interfaz a inglés, la **primera opción de arriba del todo** en **Contenido → General** es **Idioma de la interfaz del addon** (*Español / English*) y se aplica al instante.
+- Si en cualquier momento prefieres cambiar la interfaz a inglés, entra en el addon **Red Light** → **Herramientas → Ajustes: Red Light → Contenido → General**; la **primera opción de arriba del todo** es **Idioma de la interfaz del addon** (*Español / English*) y se aplica al instante.
 
 ---
 
-## Paso 6 — Conectar AllDebrid y activar Nebula
+## Paso 6 — Conectar AllDebrid (Nebula ya viene preconfigurado)
 
-1. Dentro del addon **Red Light**, entra en **Herramientas → Ajustes: Red Light**.
-2. En el menú izquierdo entra en **Cuentas Debrid** *(Debrid Accounts)*.
+1. Desde la pantalla principal de Kodi, ve a **Add-ons → Add-ons de vídeo**, entra en **Red Light** y abre **Herramientas → Ajustes: Red Light**.
+2. En el menú izquierdo entra en **Cuentas Debrid**.
 3. Busca el apartado **AllDebrid**:
-   - Pulsa en **Activar** (*Enable*) para habilitar AllDebrid.
+   - Activa **Activar** (*Enable*) para habilitar AllDebrid.
    - Pulsa en **Autorizar** (*Authorise*), escanea el código QR o introduce el código que sale en pantalla en la web de AllDebrid con tu cuenta.
-4. En cuanto AllDebrid esté autorizado y activo, justo debajo aparecerá la sección **Nebula**:
-   - Activa **Activar Nebula** (*Enable Nebula*).
-   - Al activarlo, Red Light descargará automáticamente el catálogo de Nebula (tarda unos segundos) y lo mantendrá actualizado en segundo plano según el **Intervalo de sincronización automática** (por defecto cada 2 horas).
-   - *(Opcional)* Si quieres forzar una actualización del catálogo en cualquier momento, pulsa **Sincronizar catálogo ahora**.
+4. ¡Listo! En instalaciones nuevas, **Nebula ya viene activado y preconfigurado por defecto** (*Comprobar antes de la búsqueda completa* activo, *Mostrar resultados arriba* activo y *Prioridad 1*):
+   - En cuanto autorices AllDebrid, Red Light descargará automáticamente el catálogo de Nebula en segundo plano y lo mantendrá actualizado según el **Intervalo de sincronización automática** (cada 2 horas).
+   - *(Opcional)* Si quieres descargar el catálogo al instante sin esperar, pulsa **Sincronizar catálogo ahora** justo debajo de **Nebula**.
 
 > [!NOTE]
 > **No necesitas instalar el addon original de Nebula.** Red Light gestiona el catálogo cifrado, la clave diaria automática y la reproducción por AllDebrid de forma totalmente autónoma.
