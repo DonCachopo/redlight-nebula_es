@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR]" version="3.3.9.4" provider-name="[COLOR red]The Red Wizard[/COLOR]">
+<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.3.9.5" provider-name="[COLOR red]The Red Wizard[/COLOR]">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -18,8 +18,8 @@
 * AIOStreams
 * EasyNews, NZB Indexers and Local Folders
 * MDBList, PunchPlay, Simkl, TMDb Lists, Trakt and WeTrakr</description>
-        <summary lang="es_ES">[COLOR red]The Red Light[/COLOR] (ES/EN)</summary>
-        <description lang="es_ES">Red Light con interfaz bilingüe Español / Inglés (selector en Contenido → General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>
+        <summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR] (ES/EN)</summary>
+        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido → General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>
         <disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>
         <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>
         <language>en</language>
@@ -28,7 +28,8 @@
         <forum>https://t.me/+X-lt1ZDii3I3YjA0</forum>
         <website>https://redwizard.xyz/</website> 
         <source>https://github.com/The-Red-Wizard/TheRedWizard</source>
-        <news>v3.3.9.4 (Red Light ES sobre oficial 3.3.9):
+        <news>v3.3.9.5 (Red Light + Nebula ES sobre oficial 3.3.9):
+- Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.
 - Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).
 - Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).
 - Refresco automático de menús al cambiar de idioma.
