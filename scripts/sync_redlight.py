@@ -409,8 +409,9 @@ def main():
                 with open(os.path.join(rl_repo_dir, 'addon.xml'), 'wb') as f:
                     f.write(zf.read('plugin.video.redlight/addon.xml'))
                 for src_asset, dst_rel in (
-                    ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'icon.png'),
+                    ('plugin.video.redlight/resources/media/addon_icons/icon_nebula.png', 'icon.png'),
                     ('plugin.video.redlight/resources/media/fanart.jpg', 'fanart.jpg'),
+                    ('plugin.video.redlight/resources/media/addon_icons/icon_nebula.png', 'resources/media/addon_icons/icon_nebula.png'),
                     ('plugin.video.redlight/resources/media/addon_icons/icon.png', 'resources/media/addon_icons/icon.png'),
                     ('plugin.video.redlight/resources/media/fanart.jpg', 'resources/media/fanart.jpg'),
                 ):

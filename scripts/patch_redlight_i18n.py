@@ -474,6 +474,18 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     sc_text = replace_once(
         sc_text,
+        "{'setting_id': 'addon_icon_choice', 'setting_type': 'string', 'setting_default': 'resources/media/addon_icons/icon.png'},",
+        "{'setting_id': 'addon_icon_choice', 'setting_type': 'string', 'setting_default': 'resources/media/addon_icons/icon_nebula.png'},",
+        'settings_cache.default_settings.addon_icon_choice',
+    )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'addon_icon_choice_name', 'setting_type': 'string', 'setting_default': 'icon.png'},",
+        "{'setting_id': 'addon_icon_choice_name', 'setting_type': 'string', 'setting_default': 'icon_nebula.png'},",
+        'settings_cache.default_settings.addon_icon_choice_name',
+    )
+    sc_text = replace_once(
+        sc_text,
         "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'en'},",
         "{'setting_id': 'meta_language', 'setting_type': 'string', 'setting_default': 'es'},\n"
         "{'setting_id': 'ui.language', 'setting_type': 'action', 'setting_default': 'es', 'settings_options': {'es': 'Español', 'en': 'English'}},",
@@ -937,12 +949,19 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '- Detalle completo en Herramientas &gt; Registro de cambios y utilidades.'
     )
     ax_text, _ = re.subn(r'<news>.*?</news>', f'<news>{news_es}</news>', ax_text, count=1, flags=re.S)
+    ax_text = ax_text.replace(
+        '<icon>resources/media/addon_icons/icon.png</icon>',
+        '<icon>resources/media/addon_icons/icon_nebula.png</icon>',
+    )
     open(ax_path, 'w', encoding='utf-8').write(ax_text)
 
-    # 11b. Install custom fused Red Light + Nebula icon (512x512 PNG)
+    # 11b. Install custom fused Red Light + Nebula icon (512x512 PNG) under both new filename
+    # (cache-busting Kodi Textures13.db immediately) and legacy icon.png
     custom_icon = os.path.join(templates_dir, 'icon.png')
     if os.path.isfile(custom_icon):
         for rel_icon in (
+            ('resources', 'media', 'addon_icons', 'icon_nebula.png'),
+            ('resources', 'media', 'addon_icons', 'minis', 'icon_nebula.png'),
             ('resources', 'media', 'addon_icons', 'icon.png'),
             ('resources', 'media', 'addon_icons', 'minis', 'icon.png'),
         ):
