@@ -750,7 +750,37 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\tkodi_dialog().notification('Red Light', line1, icon or addon_icon_mini(), time, False)",
         'kodi_utils.notification',
     )
+    ku_text = replace_once(
+        ku_text,
+        "\t\tnew_xml = str(root.toxml()).replace('<?xml version=\"1.0\" ?>', '')\n\t\twith open(addon_xml, 'w') as f: f.write(new_xml)",
+        "\t\tnew_xml = str(root.toxml()).replace('<?xml version=\"1.0\" ?>', '')\n\t\twith open(addon_xml, 'w', encoding='utf-8') as f: f.write(new_xml)",
+        'kodi_utils.sync_addon_xml_utf8',
+    )
+    ku_text = replace_once(
+        ku_text,
+        "\t\t\ttarget = str(icon_setting).strip()\n\t\t\tif node and current != target:\n\t\t\t\tnode.data = target\n\t\t\t\tchanged = True",
+        "\t\t\ttarget = str(icon_setting).strip()\n\t\t\tif node and current != target and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png')):\n\t\t\t\tnode.data = target\n\t\t\t\tchanged = True",
+        'kodi_utils.sync_addon_xml_keep_nebula_icon',
+    )
+    ku_text = replace_once(
+        ku_text,
+        "\t\t\ticon_mismatch = current != target",
+        "\t\t\ticon_mismatch = (current != target) and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png'))",
+        'kodi_utils.addon_xml_diff_keep_nebula_icon',
+    )
     open(ku_path, 'w', encoding='utf-8').write(ku_text)
+
+    # 6b. indexers/dialogs.py (UTF-8 safe writes for addon.xml on Windows)
+    dlg_path = os.path.join(lib, 'indexers', 'dialogs.py')
+    dlg_text = open(dlg_path, 'r', encoding='utf-8').read()
+    dlg_text = replace_all_exact(
+        dlg_text,
+        "with open(addon_xml, 'w') as f: f.write(new_xml)",
+        "with open(addon_xml, 'w', encoding='utf-8') as f: f.write(new_xml)",
+        'dialogs.addon_xml_utf8',
+        expected_min=2,
+    )
+    open(dlg_path, 'w', encoding='utf-8').write(dlg_text)
 
     # 7. indexers/navigator.py
     nav_path = os.path.join(lib, 'indexers', 'navigator.py')
@@ -935,7 +965,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
             ax_text,
             '<disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>',
             '<summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR] (ES/EN)</summary>\n'
-            '        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido → General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>\n'
+            '        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido &gt; General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>\n'
             '        <disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>\n'
             '        <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>',
             'addon.xml Spanish metadata',
