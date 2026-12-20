@@ -73,15 +73,17 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 
 ## Paso 5 — Idioma en Español 🇪🇸 (ya preconfigurado)
 
-Esta edición de Red Light **ya viene configurada en Español por defecto** nada más instalarla: tanto los **menús y ajustes** como el **idioma de metadatos de TMDb** (títulos y sinopsis en español).
+En instalaciones nuevas, esta edición de **Red Light + Nebula** ya viene configurada en **Español por defecto**: tanto los **menús y ajustes** como el **idioma de metadatos de TMDb** (títulos y sinopsis en español).
 
-- Si en cualquier momento prefieres cambiar la interfaz a inglés, entra en el addon **Red Light** → **Herramientas → Ajustes: Red Light → Contenido → General**; la **primera opción de arriba del todo** es **Idioma de la interfaz del addon** (*Español / English*) y se aplica al instante.
+Si actualizaste desde un Red Light anterior (o quieres cambiar cualquiera de los dos idiomas), entra desde Kodi en **Add-ons → Add-ons de vídeo → Red Light + Nebula → Herramientas → Ajustes: Red Light → Contenido → General**:
+- **Cambiar el idioma de los menús y ajustes:** la **primera opción de arriba del todo** es **Idioma de la interfaz del addon** (*Español / English*). El cambio se aplica al instante.
+- **Cambiar el idioma de títulos y sinopsis (metadatos):** dentro de esa misma sección **Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Español** *(o el idioma que prefieras)*. Al guardarlo, Red Light limpia la caché de metadatos automáticamente para mostrar las fichas en el nuevo idioma.
 
 ---
 
 ## Paso 6 — Conectar AllDebrid (Nebula ya viene preconfigurado)
 
-1. Desde la pantalla principal de Kodi, ve a **Add-ons → Add-ons de vídeo**, entra en **Red Light** y abre **Herramientas → Ajustes: Red Light**.
+1. Desde la pantalla principal de Kodi, ve a **Add-ons → Add-ons de vídeo**, entra en **Red Light + Nebula** y abre **Herramientas → Ajustes: Red Light**.
 2. En el menú izquierdo entra en **Cuentas Debrid**.
 3. Busca el apartado **AllDebrid**:
    - Activa **Activar** (*Enable*) para habilitar AllDebrid.
