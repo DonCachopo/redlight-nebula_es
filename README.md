@@ -96,6 +96,44 @@ Esta edición de Red Light **ya viene configurada en Español por defecto** nada
 
 ---
 
+## Paso 7 *(Opcional)* — Añadir más enlaces en Castellano con PeLis (vía AIOStreams)
+
+Si además de Nebula quieres tener todavía más enlaces en **Castellano (Español de España)**, puedes conectar el addon **PeLis** usando **AIOStreams** (que ya viene integrado en Red Light). Solo necesitas hacerlo **una vez** desde el móvil o el ordenador:
+
+### Parte A — Conseguir tu enlace de PeLis
+1. Abre en el navegador: **https://pelis-addon.com/configure**
+2. En **Tus servicios debrid**, elige tu servicio (por ejemplo **AllDebrid**):
+   - Pulsa **Obtener la API key con un PIN** y aprueba el PIN en tu cuenta de AllDebrid *(si te llega un correo de confirmación de AllDebrid, acéptalo)*.
+3. *(Opcional)* Marca las resoluciones que quieras ver (4K, 1080p, 720p...) y deja el resto como está.
+4. Baja y pulsa el botón **Generar addon**.
+5. **Copia la dirección del manifest** que te genera (empieza por `https://pelis-addon.com/.../manifest.json`) y guárdala en el portapapeles.
+
+### Parte B — Meter PeLis dentro de AIOStreams
+1. Abre en el navegador una instancia pública de AIOStreams compatible con Red Light, por ejemplo **Kuu**:  
+   **https://aiostreams.stremio.ru**  
+   *(Alternativas si Kuu estuviera caída: **Viren** `https://aiostreams.viren070.me`, **Yeb** `https://aiostreams.fortheweak.cloud` o **Midnight** `https://aiostreamsfortheweebsstable.midnightignite.me`).*
+2. Pulsa el botón morado **Configure**.
+3. En el menú izquierdo entra en **Addons**.
+4. A la derecha, en la fila *«Using an addon that isn't in the Marketplace?»*, pulsa el botón **`🔗 Add by URL`**.
+5. Pega la dirección `manifest.json` de **PeLis** que copiaste en la Parte A y guárdala para añadir **PeLis** a *My Addons*.
+6. Cuando **PeLis** ya aparezca en tu lista, pulsa el botón **Create** (arriba a la derecha, junto a *Sign in*).
+7. Inventa una **contraseña** fácil de recordar y confirma: AIOStreams creará tu perfil y te mostrará un código **UUID** largo (con guiones, tipo `a1b2c3d4-...`). **Apunta o copia ese UUID y tu contraseña.**
+
+### Parte C — Conectar AIOStreams en Red Light + Nebula (en Kodi)
+1. En Kodi, entra en **Red Light + Nebula** → **Herramientas → Ajustes: Red Light**.
+2. En el menú izquierdo entra en **Fuentes directas** y baja hasta el bloque **AIOStreams**.
+3. Rellena solo estos 4 campos:
+   - **Activar:** encendido ✅
+   - **Instancia:** elige la misma que usaste en la Parte B (por ejemplo **`Kuu`**).
+   - **Usuario:** escribe o pega el **UUID** de AIOStreams.
+   - **Contraseña:** escribe la contraseña que creaste en la Parte B.
+4. *(Truco para no teclear el UUID largo en la TV)*: puedes usar la app **Kore** o **Yatse** en el móvil (o la interfaz web de Kodi) para copiar y pegar el UUID directamente.
+
+> [!TIP]
+> A partir de ese momento, cuando busques cualquier película o serie en **Red Light + Nebula**, primero saldrán los enlaces de **Nebula** (en morado) y justo debajo los enlaces adicionales de **PeLis / AIOStreams**.
+
+---
+
 ## ❓ Preguntas frecuentes
 
 <details>
