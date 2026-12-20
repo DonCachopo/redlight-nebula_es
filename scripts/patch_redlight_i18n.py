@@ -902,9 +902,11 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     open(srv_path, 'w', encoding='utf-8').write(srv_text)
 
-    # 11. addon.xml (update version + add Spanish metadata while keeping upstream <requires> intact!)
+    # 11. addon.xml (update version, Spanish metadata & <news> while keeping upstream <requires> intact!)
     ax_path = os.path.join(addon_dir, 'addon.xml')
     ax_text = open(ax_path, 'r', encoding='utf-8').read()
+    m_up = re.search(r'<addon\b[^>]*\bversion="([^"]+)"', ax_text)
+    upstream_version = m_up.group(1) if m_up else published_version.rsplit('.', 1)[0]
     ax_text, n_ver = re.subn(r'(<addon\b[^>]*\bversion=")[^"]+(")', rf'\g<1>{published_version}\g<2>', ax_text, count=1)
     if n_ver != 1:
         raise HookError('Could not update version attribute in addon.xml')
@@ -918,7 +920,31 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
             '        <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>',
             'addon.xml Spanish metadata',
         )
+    news_es = (
+        f'v{published_version} (Red Light ES sobre oficial {upstream_version}):\n'
+        '- Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).\n'
+        '- Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).\n'
+        '- Refresco automático de menús al cambiar de idioma.\n'
+        '- Detalle completo en Herramientas &gt; Registro de cambios y utilidades.'
+    )
+    ax_text, _ = re.subn(r'<news>.*?</news>', f'<news>{news_es}</news>', ax_text, count=1, flags=re.S)
     open(ax_path, 'w', encoding='utf-8').write(ax_text)
+
+    # 12. Prepend Red Light ES changelog header to resources/text/changelog.txt (visible inside Red Light > Tools > Changelog)
+    cl_path = os.path.join(addon_dir, 'resources', 'text', 'changelog.txt')
+    if os.path.isfile(cl_path):
+        cl_orig = open(cl_path, 'r', encoding='utf-8').read()
+        es_header = (
+            f'[COLOR red][B]Version {published_version} — Edición Red Light ES (base oficial {upstream_version})[/B][/COLOR]\n'
+            '- [B]Interfaz bilingüe Español / Inglés[/B]: traducción completa de menús, diálogos y ajustes. '
+            'Español activo por defecto, con selector instantáneo arriba del todo en [B]Contenido > General > Idioma de la interfaz del addon[/B].\n'
+            '- [B]Metadatos TMDb en español[/B]: idioma de títulos y sinopsis de TMDb configurado en [B]Español (es)[/B] por defecto en instalaciones nuevas.\n'
+            '- [B]Nebula preconfigurado[/B]: activado por defecto en cuanto autorices AllDebrid, con [B]Comprobar antes de la búsqueda completa[/B] activo, '
+            '[B]Mostrar resultados de Nebula arriba[/B] activo y [B]Prioridad 1[/B].\n'
+            '- [B]Refresco automático de menús[/B]: al cambiar el idioma se limpia la caché de directorios y los menús se actualizan al instante.\n\n'
+            '[COLOR yellow][B]--- Registro oficial de The Red Wizard ---[/B][/COLOR]\n\n'
+        )
+        open(cl_path, 'w', encoding='utf-8').write(es_header + cl_orig)
 
     return ui_updated
 
