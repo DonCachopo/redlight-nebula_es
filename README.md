@@ -57,9 +57,9 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 
 1. En esa misma pantalla (*Navegador de add-ons*), selecciona **Instalar desde repositorio**.
 2. Entra en **`Red Light ES Repo`**.
-3. Para instalar **Red Light**:
-   - Entra en **Add-ons de vídeo** → **Red Light** → pulsa **Instalar**.
-   - Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light — Add-on instalado»**.
+3. Para instalar **Red Light + Nebula**:
+   - Entra en **Add-ons de vídeo** → **Red Light + Nebula** → pulsa **Instalar**.
+   - Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light + Nebula — Add-on instalado»**.
 4. *(Opcional, muy recomendado para subtítulos)* Vuelve atrás dentro de **`Red Light ES Repo`**:
    - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
 5. *(Opcional — Skins)* Dentro de **`Red Light ES Repo → Apariencia → Skin`** también tienes disponibles las skins actualizadas **Nimbus Plus** y **Arctic Fuse 3** (con todas sus dependencias incluidas).

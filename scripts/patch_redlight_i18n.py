@@ -902,11 +902,19 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     open(srv_path, 'w', encoding='utf-8').write(srv_text)
 
-    # 11. addon.xml (update version, Spanish metadata & <news> while keeping upstream <requires> intact!)
+    # 11. addon.xml (update name, version, Spanish metadata & <news> while keeping upstream <requires> intact!)
     ax_path = os.path.join(addon_dir, 'addon.xml')
     ax_text = open(ax_path, 'r', encoding='utf-8').read()
     m_up = re.search(r'<addon\b[^>]*\bversion="([^"]+)"', ax_text)
     upstream_version = m_up.group(1) if m_up else published_version.rsplit('.', 1)[0]
+    ax_text, n_name = re.subn(
+        r'(<addon\b[^>]*\sname=")[^"]+(")',
+        r'\g<1>[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]\g<2>',
+        ax_text,
+        count=1,
+    )
+    if n_name != 1:
+        raise HookError('Could not update name attribute in addon.xml')
     ax_text, n_ver = re.subn(r'(<addon\b[^>]*\bversion=")[^"]+(")', rf'\g<1>{published_version}\g<2>', ax_text, count=1)
     if n_ver != 1:
         raise HookError('Could not update version attribute in addon.xml')
@@ -914,14 +922,15 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         ax_text = replace_once(
             ax_text,
             '<disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>',
-            '<summary lang="es_ES">[COLOR red]The Red Light[/COLOR] (ES/EN)</summary>\n'
-            '        <description lang="es_ES">Red Light con interfaz bilingüe Español / Inglés (selector en Contenido → General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>\n'
+            '<summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR] (ES/EN)</summary>\n'
+            '        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido → General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>\n'
             '        <disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>\n'
             '        <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>',
             'addon.xml Spanish metadata',
         )
     news_es = (
-        f'v{published_version} (Red Light ES sobre oficial {upstream_version}):\n'
+        f'v{published_version} (Red Light + Nebula ES sobre oficial {upstream_version}):\n'
+        '- Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.\n'
         '- Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).\n'
         '- Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).\n'
         '- Refresco automático de menús al cambiar de idioma.\n'
@@ -929,6 +938,17 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     ax_text, _ = re.subn(r'<news>.*?</news>', f'<news>{news_es}</news>', ax_text, count=1, flags=re.S)
     open(ax_path, 'w', encoding='utf-8').write(ax_text)
+
+    # 11b. Install custom fused Red Light + Nebula icon (512x512 PNG)
+    custom_icon = os.path.join(templates_dir, 'icon.png')
+    if os.path.isfile(custom_icon):
+        for rel_icon in (
+            ('resources', 'media', 'addon_icons', 'icon.png'),
+            ('resources', 'media', 'addon_icons', 'minis', 'icon.png'),
+        ):
+            dst_icon = os.path.join(addon_dir, *rel_icon)
+            os.makedirs(os.path.dirname(dst_icon), exist_ok=True)
+            shutil.copy2(custom_icon, dst_icon)
 
     # 12. Prepend Red Light ES changelog header to resources/text/changelog.txt (visible inside Red Light > Tools > Changelog)
     cl_path = os.path.join(addon_dir, 'resources', 'text', 'changelog.txt')
