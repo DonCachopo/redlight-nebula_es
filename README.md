@@ -87,6 +87,7 @@ Esta edición de Red Light **ya viene configurada en Español por defecto** nada
 4. ¡Listo! En instalaciones nuevas, **Nebula ya viene activado y preconfigurado por defecto** (*Comprobar antes de la búsqueda completa* activo, *Mostrar resultados arriba* activo y *Prioridad 1*):
    - En cuanto autorices AllDebrid, Red Light descargará automáticamente el catálogo de Nebula en segundo plano y lo mantendrá actualizado según el **Intervalo de sincronización automática** (cada 2 horas).
    - *(Opcional)* Si quieres descargar el catálogo al instante sin esperar, pulsa **Sincronizar catálogo ahora** justo debajo de **Nebula**.
+   - **Al buscar fuentes de una película o serie:** los enlaces de **Nebula** (en **español**) aparecerán **los primeros arriba del todo** y destacados en **color morado**, para identificarlos de un vistazo.
 
 > [!NOTE]
 > **No necesitas instalar el addon original de Nebula.** Red Light gestiona el catálogo cifrado, la clave diaria automática y la reproducción por AllDebrid de forma totalmente autónoma.
