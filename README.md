@@ -30,17 +30,17 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 ## Paso 2 — Añadir la fuente del repositorio
 
 1. Vuelve a **Ajustes ⚙️** y entra en **Explorador de archivos**.
-2. Pulsa en **Añadir fuente** (dos veces si es necesario) y luego en **`<Ninguno>`**.
+2. Pulsa en **Añadir fuente** (dos veces si es necesario) y luego en **`Introduzca ruta...`** *(en versiones anteriores de Kodi aparece como **`<Ninguno>`**)*.
 3. Escribe exactamente esta dirección *(respeta las minúsculas y el guion bajo)*:
    ```text
    https://doncachopo.github.io/redlight-nebula_es/
    ```
-4. Pulsa **OK**.
-5. En el recuadro inferior (**Ingrese un nombre para esta fuente de medios**), escribe un nombre fácil de recordar, por ejemplo:
+4. Pulsa **OK** *(o **Aceptar**)*.
+5. En el recuadro inferior (**Introduzca un nombre para esta fuente de contenidos**), escribe un nombre fácil de recordar, por ejemplo:
    ```text
    Red Light ES
    ```
-6. Pulsa **OK** para guardar.
+6. Pulsa **Aceptar** *(o **OK**)* para guardar.
 
 ---
 
