@@ -2,7 +2,7 @@
 
 Bienvenido al repositorio de **Red Light + Nebula (Edición Bilingüe Español / Inglés)** para **Kodi**, pensado para **encontrar y reproducir fácilmente películas y series dobladas al español (castellano)** gracias al catálogo integrado de **Nebula**, con los menús en español y actualizado automáticamente.
 
-Además, este mismo repositorio incluye como complementos independientes el addon de subtítulos **a4kSubtitles** y las skins **Nimbus Plus** y **Arctic Fuse 3**.
+Además, ofrece **integración total con Trakt** *(historial de visionado, progreso de series, listas, pendientes, favoritos y sincronización entre dispositivos — compatible también con Simkl, MDBList y TMDb)*, e incluye en el mismo repositorio el addon de subtítulos **a4kSubtitles** y las skins **Nimbus Plus** y **Arctic Fuse 3**.
 
 > [!TIP]
 > **¿Es tu primera vez con Kodi?** Sigue los pasos en orden, sin saltarte ninguno. Tardarás unos **3 minutos** y después el addon se actualizará solo.
