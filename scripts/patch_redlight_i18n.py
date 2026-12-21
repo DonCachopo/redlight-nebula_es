@@ -9,6 +9,7 @@ into scripts/translations/*.json for permanent caching.
 """
 import argparse
 import ast
+import hashlib
 import json
 import os
 import py_compile
@@ -98,6 +99,106 @@ def gemini_translate_batch(strings, api_key, kind='settings UI'):
             continue
     print(f'[WARN] Gemini translation skipped ({last_err})')
     return {}
+
+
+def gemini_translate_tips(tip_map, api_key):
+    """Translate a dict {filename: english_text} of Kodi Tips for Use files into natural Spanish."""
+    if not tip_map or not api_key:
+        return {}
+    prompt = (
+        'You are translating "Tips for Use" help documents for the Kodi addon "Red Light" from English into clear, natural Spanish (es-ES).\n'
+        'Rules:\n'
+        '- Return ONLY a valid JSON object mapping each exact input filename to its complete Spanish translation.\n'
+        '- Preserve paragraph breaks (blank lines) and bullet structure.\n'
+        '- Preserve all Kodi formatting tags exactly: [B], [/B], [I], [/I], [COLOR ...], [/COLOR], [CR].\n'
+        '- Preserve ALL literal Kodi code, tokens, property expressions, and commands verbatim without translating inside them:\n'
+        '  e.g. $INFO[...], Window.Property(...), [RANDOM], RunPlugin(...), custom_key.*, plugin://..., redlight.*, URLs.\n'
+        '- Keep product/service/technical names intact: Red Light, Kodi, Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox,\n'
+        '  Offcloud, EasyNews, AIOStreams, TMDb, TVDB, IMDb, Trakt, Simkl, MDBList, PunchPlay, WeTrakr, SubMaker, OpenSubtitles, Pastebin, NZB, UpNext.\n'
+        '- Translate menu/setting names naturally to match the Spanish interface (e.g., Settings > Ajustes, Tools > Herramientas, Context Menu > Menú contextual, Shortcut Folders > Carpetas de accesos directos, Make Random > Hacer aleatoria, Remove Random > Quitar aleatoria).\n\n'
+        'Input JSON object:\n'
+        + json.dumps(tip_map, ensure_ascii=False, indent=2)
+    )
+    payload = {
+        'contents': [{'parts': [{'text': prompt}]}],
+        'generationConfig': {
+            'temperature': 0.1,
+            'responseMimeType': 'application/json',
+        },
+    }
+    data = json.dumps(payload).encode('utf-8')
+    models = ('gemini-2.5-flash', 'gemini-2.0-flash')
+    last_err = None
+    for model in models:
+        url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key},
+            method='POST',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                body = json.loads(resp.read().decode('utf-8'))
+            cand = body['candidates'][0]['content']['parts'][0]['text'].strip()
+            if cand.startswith('```'):
+                cand = re.sub(r'^```(?:json)?\s*|\s*```$', '', cand, flags=re.S)
+            parsed = json.loads(cand)
+            if isinstance(parsed, dict):
+                out = {}
+                for k in tip_map:
+                    v = parsed.get(k)
+                    if isinstance(v, str) and v.strip():
+                        out[k] = v
+                return out
+        except Exception as exc:
+            last_err = f'{model}: {exc}'
+            continue
+    print(f'[WARN] Gemini tip translation skipped ({last_err})')
+    return {}
+
+
+def build_tips_es(addon_dir, tips_es, api_key=''):
+    """Generate resources/text/tips_es/*.txt from resources/text/tips/*.txt using cached translations
+    and optional Gemini auto-translation for new or modified upstream tips."""
+    tips_dir = os.path.join(addon_dir, 'resources', 'text', 'tips')
+    tips_es_dir = os.path.join(addon_dir, 'resources', 'text', 'tips_es')
+    if not os.path.isdir(tips_dir):
+        return False, 0, 0
+
+    os.makedirs(tips_es_dir, exist_ok=True)
+    needed = {}
+    hashes = {}
+    tip_files = sorted(fn for fn in os.listdir(tips_dir) if fn.endswith('.txt'))
+    for fn in tip_files:
+        raw = open(os.path.join(tips_dir, fn), 'r', encoding='utf-8').read()
+        sha = hashlib.sha256(raw.encode('utf-8')).hexdigest()[:12]
+        hashes[fn] = sha
+        entry = tips_es.get(fn)
+        if not (isinstance(entry, dict) and entry.get('sha') == sha and isinstance(entry.get('text'), str) and entry['text'].strip()):
+            needed[fn] = raw
+
+    updated = False
+    new_cnt = 0
+    if needed and api_key:
+        print(f'[INFO] Translating {len(needed)} Tips for Use files via Gemini...')
+        keys = list(needed.keys())
+        for i in range(0, len(keys), 3):
+            chunk = {k: needed[k] for k in keys[i:i + 3]}
+            tr_map = gemini_translate_tips(chunk, api_key)
+            for k, v in tr_map.items():
+                tips_es[k] = {'sha': hashes[k], 'text': v}
+                new_cnt += 1
+                updated = True
+
+    untranslated = 0
+    for fn in tip_files:
+        entry = tips_es.get(fn)
+        if isinstance(entry, dict) and isinstance(entry.get('text'), str) and entry['text'].strip():
+            open(os.path.join(tips_es_dir, fn), 'w', encoding='utf-8', newline='\n').write(entry['text'])
+        else:
+            untranslated += 1
+    return updated, new_cnt, untranslated
 
 
 # ---------------------------------------------------------------------------
@@ -768,6 +869,33 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\t\ticon_mismatch = (current != target) and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png'))",
         'kodi_utils.addon_xml_diff_keep_nebula_icon',
     )
+    # Translate TextViewer heading & fix upstream BBCode wrapping bug on literal [...] brackets (e.g. [RANDOM], $INFO[...])
+    ku_text = replace_once(
+        ku_text,
+        "\theading = heading.replace('[B]', '').replace('[/B]', '')",
+        "\tfrom modules.i18n import tr\n\theading = tr(heading.replace('[B]', '').replace('[/B]', '').strip())",
+        'kodi_utils.show_text_heading',
+    )
+    for old_snip, new_snip in (
+        (
+            "\tbbcode_re = re.compile(r'\\[/?[^\\[\\]]+\\]')",
+            "\tbbcode_re = re.compile(r'\\[/?(?:B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|CR|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I)",
+        ),
+        (
+            "\tbbcode_tag_re = re.compile(r'\\[(/?)([^\\]]+)\\]')",
+            "\tbbcode_tag_re = re.compile(r'\\[(/?)(B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I)",
+        ),
+        (
+            "\t\tdefault_width, max_px = 19, 1190",
+            "\t\tdefault_width, max_px = 19, 1120",
+        ),
+        (
+            "\t\tdefault_width, max_px = 14, 1190",
+            "\t\tdefault_width, max_px = 14, 1120",
+        ),
+    ):
+        if old_snip in ku_text:
+            ku_text = ku_text.replace(old_snip, new_snip, 1)
     open(ku_path, 'w', encoding='utf-8').write(ku_text)
 
     # 6b. indexers/dialogs.py (UTF-8 safe writes for addon.xml on Windows)
@@ -844,6 +972,41 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "def end_directory(self, cache_to_disc=True, update_listing=False, skip_view_mode=False, content=None, view_type='view.main'):",
         "def end_directory(self, cache_to_disc=False, update_listing=False, skip_view_mode=False, content=None, view_type='view.main'):",
         'navigator.end_directory.cache_to_disc',
+    )
+    nav_text = replace_once(
+        nav_text,
+        "\tdef tips(self):\n"
+        "\t\ttips_location = 'special://home/addons/plugin.video.redlight/resources/text/tips'\n"
+        "\t\tfiles = sorted(k.list_dirs(tips_location)[1])\n"
+        "\t\ttips_location += '/%s'\n"
+        "\t\ttips_list = []\n"
+        "\t\ttips_append = tips_list.append\n"
+        "\t\tfor item in files:\n"
+        "\t\t\ttip = item.replace('.txt', '')[4:]\n"
+        "\t\t\tif '!!HELP!!' in tip: tip, sort_order = tip.replace('!!HELP!!', '[COLOR crimson][B]HELP!!![/B][/COLOR] '), 0\n"
+        "\t\t\telif '!!NEW!!' in tip: tip, sort_order = tip.replace('!!NEW!!', '[COLOR chartreuse][B]NEW!![/B][/COLOR] '), 1\n"
+        "\t\t\telif '!!SPOTLIGHT!!' in tip: tip, sort_order = tip.replace('!!SPOTLIGHT!!', '[COLOR orange][B]SPOTLIGHT![/B][/COLOR] '), 2\n"
+        "\t\t\telse: sort_order = 3\n"
+        "\t\t\tparams = {'mode': 'show_text', 'heading': tip, 'file': k.translate_path(tips_location % item), 'font_size': 'large', 'isFolder': 'false'}",
+        "\tdef tips(self):\n"
+        "\t\tfrom modules.i18n import is_spanish\n"
+        "\t\ttips_location = 'special://home/addons/plugin.video.redlight/resources/text/tips'\n"
+        "\t\ttips_es_location = 'special://home/addons/plugin.video.redlight/resources/text/tips_es'\n"
+        "\t\tfiles = sorted(k.list_dirs(tips_location)[1])\n"
+        "\t\tes_files = set(k.list_dirs(tips_es_location)[1]) if is_spanish() else set()\n"
+        "\t\ttips_location += '/%s'\n"
+        "\t\ttips_es_location += '/%s'\n"
+        "\t\ttips_list = []\n"
+        "\t\ttips_append = tips_list.append\n"
+        "\t\tfor item in files:\n"
+        "\t\t\ttip = item.replace('.txt', '')[4:]\n"
+        "\t\t\tif '!!HELP!!' in tip: tip, sort_order = tip.replace('!!HELP!!', '[COLOR crimson][B]HELP!!![/B][/COLOR] '), 0\n"
+        "\t\t\telif '!!NEW!!' in tip: tip, sort_order = tip.replace('!!NEW!!', '[COLOR chartreuse][B]NEW!![/B][/COLOR] '), 1\n"
+        "\t\t\telif '!!SPOTLIGHT!!' in tip: tip, sort_order = tip.replace('!!SPOTLIGHT!!', '[COLOR orange][B]SPOTLIGHT![/B][/COLOR] '), 2\n"
+        "\t\t\telse: sort_order = 3\n"
+        "\t\t\ttip_path = tips_es_location % item if item in es_files else tips_location % item\n"
+        "\t\t\tparams = {'mode': 'show_text', 'heading': tip, 'file': k.translate_path(tip_path), 'font_size': 'large', 'isFolder': 'false'}",
+        'navigator.tips_es',
     )
     open(nav_path, 'w', encoding='utf-8').write(nav_text)
 
@@ -1116,10 +1279,12 @@ def patch_zip(input_zip, output_zip, published_version, translations_dir, templa
     labels_path = os.path.join(translations_dir, 'settings_labels_es.json')
     descs_path = os.path.join(translations_dir, 'settings_descriptions_es.json')
     ui_path = os.path.join(translations_dir, 'ui_strings_es.json')
+    tips_path = os.path.join(translations_dir, 'tips_es.json')
 
     labels_es = json.load(open(labels_path, encoding='utf-8'))
     descs_es = json.load(open(descs_path, encoding='utf-8'))
     ui_extra = json.load(open(ui_path, encoding='utf-8'))
+    tips_es = json.load(open(tips_path, encoding='utf-8')) if os.path.isfile(tips_path) else {}
 
     with tempfile.TemporaryDirectory(prefix='rl_es_patch_') as tmp:
         with zipfile.ZipFile(input_zip, 'r') as zf:
@@ -1134,6 +1299,7 @@ def patch_zip(input_zip, output_zip, published_version, translations_dir, templa
         )
         xml_repls = patch_small_skin_xmls(skin_dir)
         ui_updated = patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra, api_key=api_key)
+        tips_updated, new_tips, untr_tips = build_tips_es(addon_dir, tips_es, api_key=api_key)
         py_cnt, xml_cnt, sid_cnt = validate_addon_tree(addon_dir)
         dir_cnt, file_cnt = pack_kodi_zip(addon_dir, output_zip)
 
@@ -1142,6 +1308,8 @@ def patch_zip(input_zip, output_zip, published_version, translations_dir, templa
             json.dump(descs_es, open(descs_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2, sort_keys=True)
         if save_dicts and ui_updated:
             json.dump(ui_extra, open(ui_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2, sort_keys=True)
+        if save_dicts and tips_updated:
+            json.dump(tips_es, open(tips_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2, sort_keys=True)
 
         return {
             'published_version': published_version,
@@ -1155,7 +1323,9 @@ def patch_zip(input_zip, output_zip, published_version, translations_dir, templa
             'new_translated_descs': new_descs,
             'untranslated_labels': untr_lbls,
             'untranslated_descs': untr_descs,
-            'dicts_updated': bool(dict_updated or ui_updated),
+            'new_translated_tips': new_tips,
+            'untranslated_tips': untr_tips,
+            'dicts_updated': bool(dict_updated or ui_updated or tips_updated),
         }
 
 
