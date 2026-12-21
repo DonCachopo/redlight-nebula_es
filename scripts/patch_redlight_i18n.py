@@ -869,29 +869,31 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\t\ticon_mismatch = (current != target) and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png'))",
         'kodi_utils.addon_xml_diff_keep_nebula_icon',
     )
-    # Translate TextViewer heading & fix upstream BBCode wrapping bug on literal [...] brackets (e.g. [RANDOM], $INFO[...])
+    # Translate TextViewer heading & fix upstream BBCode wrapping bug ONLY in Spanish mode (English stays 100% upstream)
     ku_text = replace_once(
         ku_text,
         "\theading = heading.replace('[B]', '').replace('[/B]', '')",
-        "\tfrom modules.i18n import tr\n\theading = tr(heading.replace('[B]', '').replace('[/B]', '').strip())",
+        "\tfrom modules.i18n import is_spanish, tr\n"
+        "\t_rl_es = is_spanish()\n"
+        "\theading = tr(heading.replace('[B]', '').replace('[/B]', '').strip()) if _rl_es else heading.replace('[B]', '').replace('[/B]', '')",
         'kodi_utils.show_text_heading',
     )
     for old_snip, new_snip in (
         (
             "\tbbcode_re = re.compile(r'\\[/?[^\\[\\]]+\\]')",
-            "\tbbcode_re = re.compile(r'\\[/?(?:B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|CR|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I)",
+            "\tbbcode_re = re.compile(r'\\[/?(?:B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|CR|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I) if _rl_es else re.compile(r'\\[/?[^\\[\\]]+\\]')",
         ),
         (
             "\tbbcode_tag_re = re.compile(r'\\[(/?)([^\\]]+)\\]')",
-            "\tbbcode_tag_re = re.compile(r'\\[(/?)(B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I)",
+            "\tbbcode_tag_re = re.compile(r'\\[(/?)(B|I|LIGHT|UPPERCASE|LOWERCASE|CAPITALIZE|COLOR(?:(?:\\s|=)[^\\]]+)?)\\]', re.I) if _rl_es else re.compile(r'\\[(/?)([^\\]]+)\\]')",
         ),
         (
             "\t\tdefault_width, max_px = 19, 1190",
-            "\t\tdefault_width, max_px = 19, 1120",
+            "\t\tdefault_width, max_px = (19, 1120) if _rl_es else (19, 1190)",
         ),
         (
             "\t\tdefault_width, max_px = 14, 1190",
-            "\t\tdefault_width, max_px = 14, 1120",
+            "\t\tdefault_width, max_px = (14, 1120) if _rl_es else (14, 1190)",
         ),
     ):
         if old_snip in ku_text:
