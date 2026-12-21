@@ -99,6 +99,21 @@ Si actualizaste desde un Red Light anterior (o quieres cambiar cualquiera de los
 
 ---
 
+## 💡 Exprime el addon al máximo: Consejos de uso (en español)
+
+Dentro de **Red Light + Nebula → Herramientas → Consejos de uso** tienes **30 guías breves completamente traducidas al español** para sacar todo el partido al addon sin complicarte. Entre otras cosas, te explican paso a paso cómo:
+
+- **Personalizar menús y crear Carpetas de accesos directos** (incluso carpetas aleatorias y **widgets dinámicos** para la pantalla de inicio de Kodi).
+- **Filtrar resultados tras una búsqueda** (por calidad, proveedor o palabra clave) y elegir el **estilo y colores de resaltado** de las fuentes.
+- **Activar la reproducción automática del siguiente episodio**, **Seguir viendo**, **saltar créditos / escenas post-créditos** y **reproducir episodios aleatorios**.
+- **Usar Descubrir**, buscar en listas de Trakt/MDBList/Simkl y configurar **ordenaciones personalizadas**.
+- **Hacer copias de seguridad (Importar y exportar)** para llevar tu configuración a otro dispositivo y usar las herramientas de **Limpiar caché y mantenimiento**.
+
+> [!NOTE]
+> Si en algún momento cambias el idioma del addon a **English**, los Consejos de uso se mostrarán automáticamente en su versión original en inglés.
+
+---
+
 ## Paso 7 *(Opcional)* — Añadir más enlaces en Castellano con PeLis (vía AIOStreams)
 
 Si además de Nebula quieres tener todavía más enlaces en **Castellano (Español de España)**, puedes conectar el addon **PeLis** usando **AIOStreams** (que ya viene integrado en Red Light). Solo necesitas hacerlo **una vez** desde el móvil o el ordenador:
@@ -134,21 +149,6 @@ Si además de Nebula quieres tener todavía más enlaces en **Castellano (Españ
 
 > [!TIP]
 > A partir de ese momento, cuando busques cualquier película o serie en **Red Light + Nebula**, primero saldrán los enlaces de **Nebula** (en morado) y justo debajo los enlaces adicionales de **PeLis / AIOStreams**.
-
----
-
-## 💡 Exprime el addon al máximo: Consejos de uso (en español)
-
-Dentro de **Red Light + Nebula → Herramientas → Consejos de uso** tienes **30 guías breves completamente traducidas al español** para sacar todo el partido al addon sin complicarte. Entre otras cosas, te explican paso a paso cómo:
-
-- **Personalizar menús y crear Carpetas de accesos directos** (incluso carpetas aleatorias y **widgets dinámicos** para la pantalla de inicio de Kodi).
-- **Filtrar resultados tras una búsqueda** (por calidad, proveedor o palabra clave) y elegir el **estilo y colores de resaltado** de las fuentes.
-- **Activar la reproducción automática del siguiente episodio**, **Seguir viendo**, **saltar créditos / escenas post-créditos** y **reproducir episodios aleatorios**.
-- **Usar Descubrir**, buscar en listas de Trakt/MDBList/Simkl y configurar **ordenaciones personalizadas**.
-- **Hacer copias de seguridad (Importar y exportar)** para llevar tu configuración a otro dispositivo y usar las herramientas de **Limpiar caché y mantenimiento**.
-
-> [!NOTE]
-> Si en algún momento cambias el idioma del addon a **English**, los Consejos de uso se mostrarán automáticamente en su versión original en inglés.
 
 ---
 
