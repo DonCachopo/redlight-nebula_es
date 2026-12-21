@@ -745,7 +745,7 @@ _ES_RECURSIVE_PATTERNS = (
 	(re.compile(r'^Movies Random (.+)$'), lambda m: 'Películas aleatorias: %s' % tr(m.group(1))),
 	(re.compile(r'^TV Shows Random (.+)$'), lambda m: 'Series aleatorias: %s' % tr(m.group(1))),
 	(re.compile(r'^Anime Random (.+)$'), lambda m: 'Anime aleatorio: %s' % tr(m.group(1))),
-	(re.compile(r'^(\[B\]\d+\.\s*\[/B\])(.+)$'), lambda m: '%s%s' % (m.group(1), tr(m.group(2)))),
+	(re.compile(r'^(\[B\]\d+\.\s*\[/B\])\s*(.+)$'), lambda m: '%s%s' % (m.group(1), tr(m.group(2).strip()))),
 	(re.compile(r'^\[COLOR crimson\]\[B\]HELP!!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR crimson][B]¡¡AYUDA!![/B][/COLOR] %s' % tr(m.group(1))),
 	(re.compile(r'^\[COLOR chartreuse\]\[B\]NEW!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR chartreuse][B]¡¡NUEVO!![/B][/COLOR] %s' % tr(m.group(1))),
 	(re.compile(r'^\[COLOR orange\]\[B\]SPOTLIGHT!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR orange][B]¡DESTACADO![/B][/COLOR] %s' % tr(m.group(1))),
