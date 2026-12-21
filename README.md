@@ -1,6 +1,6 @@
 # 🎬 Red Light + Nebula (ES) para Kodi — Guía paso a paso
 
-Bienvenido al repositorio de **Red Light + Nebula (Edición Bilingüe Español / Inglés)** para **Kodi**, con soporte integrado de **Nebula** y actualizado automáticamente.
+Bienvenido al repositorio de **Red Light + Nebula (Edición Bilingüe Español / Inglés)** para **Kodi**, pensado para **encontrar y reproducir fácilmente películas y series dobladas al español (castellano)** gracias al catálogo integrado de **Nebula**, con los menús en español y actualizado automáticamente.
 
 Además, este mismo repositorio incluye como complementos independientes el addon de subtítulos **a4kSubtitles** y las skins **Nimbus Plus** y **Arctic Fuse 3**.
 
@@ -78,6 +78,7 @@ En instalaciones nuevas, esta edición de **Red Light + Nebula** ya viene config
 Si actualizaste desde un Red Light anterior (o quieres cambiar cualquiera de los dos idiomas), entra desde Kodi en **Add-ons → Add-ons de vídeo → Red Light + Nebula → Herramientas → Ajustes: Red Light → Contenido → General**:
 - **Cambiar el idioma de los menús y ajustes:** la **primera opción de arriba del todo** es **Idioma de la interfaz del addon** (*Español / English*). El cambio se aplica al instante.
 - **Cambiar el idioma de títulos y sinopsis (metadatos):** dentro de esa misma sección **Contenido → General**, baja hasta **Idioma de metadatos de TMDb** y elige **Español** *(o el idioma que prefieras)*. Al guardarlo, Red Light limpia la caché de metadatos automáticamente para mostrar las fichas en el nuevo idioma.
+- **Audio en castellano en películas y series:** las fuentes dobladas al español llegan a través de **Nebula** (Paso 6, destacadas en **color morado arriba del todo**) y, opcionalmente, de **PeLis** (Paso 7). Para que los vídeos con varias pistas de audio (*Dual Español / Inglés*) se reproduzcan siempre en español desde el primer segundo, asegúrate también de configurar en Kodi: **Ajustes ⚙️ → Reproductor → Idioma → Idioma de audio preferido → Español**.
 
 ---
 
@@ -91,7 +92,7 @@ Si actualizaste desde un Red Light anterior (o quieres cambiar cualquiera de los
 4. ¡Listo! En instalaciones nuevas, **Nebula ya viene activado y preconfigurado por defecto** (*Comprobar antes de la búsqueda completa* activo, *Mostrar resultados arriba* activo y *Prioridad 1*):
    - En cuanto autorices AllDebrid, Red Light descargará automáticamente el catálogo de Nebula en segundo plano y lo mantendrá actualizado según el **Intervalo de sincronización automática** (cada 2 horas).
    - *(Opcional)* Si quieres descargar el catálogo al instante sin esperar, pulsa **Sincronizar catálogo ahora** justo debajo de **Nebula**.
-   - **Al buscar fuentes de una película o serie:** los enlaces de **Nebula** (en **español**) aparecerán **los primeros arriba del todo** y destacados en **color morado**, para identificarlos de un vistazo.
+   - **Al buscar fuentes de una película o serie:** los enlaces de **Nebula** —con **audio doblado al español (castellano)**— aparecerán **los primeros arriba del todo** y destacados en **color morado**. Solo tienes que elegir uno de esos enlaces morados para verla en español *(los resultados que aparecen más abajo en otros colores suelen ser torrents internacionales en inglés/VOSE)*.
 
 > [!NOTE]
 > **No necesitas instalar el addon original de Nebula.** Red Light gestiona el catálogo cifrado, la clave diaria automática y la reproducción por AllDebrid de forma totalmente autónoma.
