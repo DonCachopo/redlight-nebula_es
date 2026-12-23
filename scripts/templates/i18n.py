@@ -268,6 +268,7 @@ _ES_EXACT = {
 	'Skip to Teaser and Next Episode': 'Saltar al avance y siguiente episodio',
 	'Media Views': 'Vistas multimedia',
 	'Log Uploader': 'Subir registro de Kodi',
+	'Ratings Posters': 'Pósters con valoraciones',
 	'NEW SEARCH...': 'NUEVA BÚSQUEDA...',
 	'Search History': 'Historial de búsqueda',
 	'Clear All History': 'Borrar todo el historial',
@@ -746,9 +747,9 @@ _ES_RECURSIVE_PATTERNS = (
 	(re.compile(r'^TV Shows Random (.+)$'), lambda m: 'Series aleatorias: %s' % tr(m.group(1))),
 	(re.compile(r'^Anime Random (.+)$'), lambda m: 'Anime aleatorio: %s' % tr(m.group(1))),
 	(re.compile(r'^(\[B\]\d+\.\s*\[/B\])\s*(.+)$'), lambda m: '%s%s' % (m.group(1), tr(m.group(2).strip()))),
-	(re.compile(r'^\[COLOR crimson\]\[B\]HELP!!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR crimson][B]¡¡AYUDA!![/B][/COLOR] %s' % tr(m.group(1))),
-	(re.compile(r'^\[COLOR chartreuse\]\[B\]NEW!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR chartreuse][B]¡¡NUEVO!![/B][/COLOR] %s' % tr(m.group(1))),
-	(re.compile(r'^\[COLOR orange\]\[B\]SPOTLIGHT!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR orange][B]¡DESTACADO![/B][/COLOR] %s' % tr(m.group(1))),
+	(re.compile(r'^\[COLOR crimson\]\[B\]HELP!!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR crimson][B]¡¡AYUDA!![/B][/COLOR] %s' % tr(m.group(1).strip())),
+	(re.compile(r'^\[COLOR chartreuse\]\[B\]NEW!!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR chartreuse][B]¡¡NUEVO!![/B][/COLOR] %s' % tr(m.group(1).strip())),
+	(re.compile(r'^\[COLOR orange\]\[B\]SPOTLIGHT!\[/B\]\[/COLOR\]\s*(.+)$'), lambda m: '[COLOR orange][B]¡DESTACADO![/B][/COLOR] %s' % tr(m.group(1).strip())),
 )
 
 _XML_LABELS = {
