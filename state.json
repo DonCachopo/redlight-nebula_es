@@ -1,13 +1,13 @@
 {
-  "upstream_version": "3.4.1",
+  "upstream_version": "3.4.2",
   "revision": 1,
-  "published_version": "3.4.1.1",
+  "published_version": "3.4.2.1",
   "stats": {
     "py_files": 167,
     "xml_files": 22,
-    "setting_ids": 407,
-    "untranslated_labels": 1,
-    "untranslated_descs": 4
+    "setting_ids": 410,
+    "untranslated_labels": 2,
+    "untranslated_descs": 21
   },
   "a4ksubtitles_version": "3.26.1",
   "nimbus_versions": {
