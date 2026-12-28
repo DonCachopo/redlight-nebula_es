@@ -180,6 +180,20 @@ Comprueba estos 3 puntos en **Ajustes → Cuentas Debrid → AllDebrid**:
 
 ---
 
+## 🙏 Agradecimientos / Acknowledgments
+
+🇪🇸 **Español:**  
+Todo el mérito y reconocimiento por el desarrollo, mantenimiento y soporte oficial de **Red Light** (incluida la integración nativa de **Nebula**) corresponde íntegramente a su autor original, **The Red Wizard**. Este repositorio se limita a añadir una capa de traducción al español sobre sus versiones oficiales. ¡Muchísimas gracias por tu increíble trabajo y por compartirlo con la comunidad!
+
+🇬🇧 **English:**  
+All credit and gratitude for creating, maintaining, and developing **Red Light** (including its native **Nebula** integration) belong entirely to its original author, **The Red Wizard**. This repository simply provides an automated Spanish translation layer on top of the official releases. Huge thanks for your amazing work and dedication to the community!
+
+- **Repositorio oficial de Kodi / Official Kodi Repository:** https://repo.redwizard.xyz/
+- **GitHub oficial / Official GitHub:** https://github.com/The-Red-Wizard/TheRedWizard
+- **Web oficial / Official Website:** https://redwizard.xyz/
+
+---
+
 <details>
 <summary><b>🔧 Información técnica para el administrador del repositorio</b></summary>
 
