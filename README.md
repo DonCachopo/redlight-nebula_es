@@ -66,9 +66,6 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
    - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
 5. *(Opcional — Skins)* Dentro de **`Red Light ES Repo → Apariencia → Skin`** también tienes disponibles las skins actualizadas **Nimbus Plus** y **Arctic Fuse 3** (con todas sus dependencias incluidas).
 
-> [!IMPORTANT]
-> **Si ya tenías instalado el repositorio original de Red Light (*The Red Repo*):** te recomendamos **desactivarlo o desinstalarlo** en Kodi (*Add-ons → Mis add-ons → Repositorios de add-ons → The Red Repo → Desactivar / Desinstalar*). Así evitarás que, cuando el autor saque una versión nueva, Kodi sobrescriba temporalmente tu versión en español con la versión oficial solo en inglés antes de que este repositorio publique la actualización traducida.
-
 ---
 
 ## Paso 5 — Idioma en Español 🇪🇸 (ya preconfigurado)
@@ -163,7 +160,7 @@ No tienes que hacer nada. Este repositorio revisa automáticamente las versiones
 <details>
 <summary><b>Ya tenía el Red Light original instalado, ¿perderé mis cuentas o widgets?</b></summary>
 
-No. Este mod utiliza el mismo identificador (`plugin.video.redlight`), por lo que conserva intactas todas tus cuentas Debrid, Trakt/Simkl, widgets y configuraciones previas. Eso sí, **recuerda desactivar o desinstalar *The Red Repo*** (*Add-ons → Mis add-ons → Repositorios de add-ons*) para que el repositorio original no sobrescriba la versión traducida cuando haya una actualización.
+No. Este mod utiliza el mismo identificador (`plugin.video.redlight`), por lo que conserva intactas todas tus cuentas Debrid, Trakt/Simkl, widgets y configuraciones previas.
 </details>
 
 <details>
