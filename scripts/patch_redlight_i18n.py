@@ -533,19 +533,16 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "\t\t\tkodi_utils.set_property('redlight.%s' % setting_id, display)",
         'settings_cache.set_memory_cache',
     )
-    sc_text = replace_once(
-        sc_text,
-        'def _apply_settings_properties_from_db():\n'
-        '\td_settings = default_settings()\n'
-        '\tdefaultsettings_ids = _defaultsettings_ids(d_settings)\n'
-        '\tdefaults_map = _get_defaults_map()\n'
-        '\tcurrentsettings = settings_cache.get_all()\n'
-        '\tfor setting_id, value in currentsettings.items():',
-        'def _apply_settings_properties_from_db():\n'
-        '\td_settings = default_settings()\n'
-        '\tdefaultsettings_ids = _defaultsettings_ids(d_settings)\n'
-        '\tdefaults_map = _get_defaults_map()\n'
-        '\tcurrentsettings = settings_cache.get_all()\n'
+    _apply_rx = re.compile(
+        r'(def _apply_settings_properties_from_db\([^)]*\):\r?\n'
+        r'\td_settings = default_settings\(\)\r?\n'
+        r'\tdefaultsettings_ids = _defaultsettings_ids\(d_settings\)\r?\n'
+        r'\tdefaults_map = _get_defaults_map\(\)\r?\n'
+        r'\tcurrentsettings = settings_cache\.get_all\(\)\r?\n)'
+        r'(\tfor setting_id, value in currentsettings\.items\(\):)'
+    )
+    sc_text, _n_apply = _apply_rx.subn(
+        r'\g<1>'
         "\tui_lang_val = currentsettings.get('ui.language') or 'es'\n"
         "\tif ui_lang_val not in ('es', 'en'):\n"
         "\t\tui_lang_val = 'es'\n"
@@ -554,9 +551,12 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '\t\tfrom modules.i18n import publish_xml_labels\n'
         '\t\tpublish_xml_labels()\n'
         '\texcept: pass\n'
-        '\tfor setting_id, value in currentsettings.items():',
-        'settings_cache._apply_settings_properties_from_db',
+        r'\g<2>',
+        sc_text,
+        count=1,
     )
+    if _n_apply != 1:
+        raise HookError(f'Hook [settings_cache._apply_settings_properties_from_db] expected 1 match, found {_n_apply}')
     sc_text = replace_once(
         sc_text,
         "\tset_setting(setting_id, setting_value)\n\tif setting_id == 'external_scraper.run_mode':",
