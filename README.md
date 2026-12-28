@@ -2,7 +2,7 @@
 
 Bienvenido al repositorio de **Red Light + Nebula (Edición Bilingüe Español / Inglés)** para **Kodi**, pensado para **encontrar y reproducir fácilmente películas y series dobladas al español (castellano)** gracias al catálogo integrado de **Nebula**, con los menús en español y actualizado automáticamente.
 
-Además, ofrece **integración total con Trakt** *(historial de visionado, progreso de series, listas, pendientes, favoritos y sincronización entre dispositivos — compatible también con Simkl, MDBList y TMDb)*, e incluye en el mismo repositorio el addon de subtítulos **a4kSubtitles** y las skins **Nimbus Plus** y **Arctic Fuse 3**.
+Además, ofrece **integración total con Trakt** *(historial de visionado, progreso de series, listas, pendientes, favoritos y sincronización entre dispositivos — compatible también con Simkl, MDBList y TMDb)*.
 
 > [!TIP]
 > **¿Es tu primera vez con Kodi?** Sigue los pasos en orden, sin saltarte ninguno. Tardarás unos **3 minutos** y después el addon se actualizará solo.
@@ -55,16 +55,12 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 
 ---
 
-## Paso 4 — Instalar Red Light (y a4kSubtitles)
+## Paso 4 — Instalar Red Light + Nebula
 
 1. En esa misma pantalla (*Navegador de add-ons*), selecciona **Instalar desde repositorio**.
 2. Entra en **`Red Light ES Repo`**.
-3. Para instalar **Red Light + Nebula**:
-   - Entra en **Add-ons de vídeo** → **Red Light + Nebula** → pulsa **Instalar**.
-   - Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light + Nebula — Add-on instalado»**.
-4. *(Opcional — Subtítulos)* **a4kSubtitles** es un addon independiente de subtítulos para Kodi (muy útil si ves contenido en VOSE). Si quieres instalarlo, vuelve atrás dentro de **`Red Light ES Repo`**:
-   - Entra en **Subtítulos** → **a4kSubtitles** → pulsa **Instalar**.
-5. *(Opcional — Skins)* Dentro de **`Red Light ES Repo → Apariencia → Skin`** también tienes disponibles las skins actualizadas **Nimbus Plus** y **Arctic Fuse 3** (con todas sus dependencias incluidas).
+3. Entra en **Add-ons de vídeo** → **Red Light + Nebula** → pulsa **Instalar**.
+4. Si Kodi muestra una lista de complementos adicionales necesarios, pulsa **OK** y espera a que aparezca **«Red Light + Nebula — Add-on instalado»**.
 
 ---
 
@@ -154,6 +150,15 @@ Si además del Nebula integrado quieres tener todavía más enlaces en **Castell
 
 > [!TIP]
 > A partir de ese momento, cuando busques cualquier película o serie en **Red Light + Nebula**, primero saldrán los enlaces del **Nebula integrado** (en morado) y justo debajo los enlaces adicionales de **PeLis** y/o **Nebula Hub (incluyendo caché de Palantir 3)** vía **AIOStreams**. Además, si en el futuro añades o quitas addons en tu perfil web de AIOStreams, el cambio se aplica al instante en todos los dispositivos donde tengas conectado ese UUID.
+
+---
+
+## 🎨 Complementos adicionales opcionales en el repositorio (Subtítulos y Skins)
+
+Estos complementos van **aparte** y **no son necesarios** para usar Red Light + Nebula, pero los tienes disponibles actualizados dentro del mismo **`Red Light ES Repo`** (*Add-ons → 📦 → Instalar desde repositorio → Red Light ES Repo*) por si quieres instalarlos:
+
+- **Subtítulos (`a4kSubtitles`):** entra en **Subtítulos → a4kSubtitles → Instalar**. Es un addon independiente de subtítulos para Kodi, muy útil si ves contenido en VOSE.
+- **Skins (`Nimbus Plus` y `Arctic Fuse 3`):** entra en **Apariencia → Skin → Nimbus Plus** o **Arctic Fuse 3 → Instalar** *(incluyen todas sus dependencias necesarias)*.
 
 ---
 
