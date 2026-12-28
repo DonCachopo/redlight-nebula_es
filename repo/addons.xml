@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.4.2.1" provider-name="[COLOR red]The Red Wizard[/COLOR]">
+<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.4.4.1" provider-name="[COLOR red]The Red Wizard[/COLOR]">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -28,7 +28,7 @@
         <forum>https://t.me/+X-lt1ZDii3I3YjA0</forum>
         <website>https://redwizard.xyz/</website> 
         <source>https://github.com/The-Red-Wizard/TheRedWizard</source>
-        <news>v3.4.2.1 (Red Light + Nebula ES sobre oficial 3.4.2):
+        <news>v3.4.4.1 (Red Light + Nebula ES sobre oficial 3.4.4):
 - Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.
 - Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).
 - Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).
@@ -75,7 +75,7 @@
         </assets>
     </extension>
 </addon>
-<addon id="script.nimbus.helper" name="Nimbus Plus Helper" version="0.1.04" provider-name="Ivar Brandt, adamsbuilds">
+<addon id="script.nimbus.helper" name="Nimbus Plus Helper" version="0.1.06" provider-name="Ivar Brandt, adamsbuilds">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.requests" version="2.19.1"/>
@@ -102,7 +102,7 @@
 </addon>
 <addon id="service.subtitles.a4ksubtitles"
        name="a4kSubtitles"
-       version="3.26.1"
+       version="3.26.3"
        provider-name="Unknown">
     <requires>
       <import addon="script.module.requests"/>
@@ -113,8 +113,8 @@
     <extension point="xbmc.addon.metadata">
         <summary lang="en">a4kSubtitles - Multi-Source Subtitles Addon</summary>
         <summary lang="zh_cn">a4kSubtitles - 多源字幕插件</summary>
-        <description lang="en">Multi-source subtitles addon optimized for Seren and a4kScrapers. Supports: OpenSubtitles, BSPlayer, Podnadpisi.NET, SubDL, Addic7ed</description>
-        <description lang="zh_cn">针对 Seren 和 a4kScrapers 优化的多源字幕插件。支持：OpenSubtitles、BSPlayer、Podnadpisi.NET、SubDL、Addic7ed</description>
+        <description lang="en">Multi-source subtitles addon optimized for Seren and a4kScrapers. Supports: OpenSubtitles, BSPlayer, SubDL, Addic7ed</description>
+        <description lang="zh_cn">针对 Seren 和 a4kScrapers 优化的多源字幕插件。支持：OpenSubtitles、BSPlayer、SubDL、Addic7ed</description>
         <platform>all</platform>
         <reuselanguageinvoker>true</reuselanguageinvoker>
         <license>MIT License</license>
@@ -127,6 +127,13 @@
             <screenshot>screenshot-03.png</screenshot>
         </assets>
     <news>
+[v3.26.3]:
+  * Remove Podnadpisi: the site has been offline since March 2026.
+
+[v3.26.2]:
+  * Fix all subtitle results being lost when the video or one subtitle has a character like a superscript 2 in its name.
+  * Fix IMDb lookups being blocked, which left the show year and IMDb id empty.
+
 [v3.26.1]:
   * Auto-load: set the subtitle only once the video is actually playing (not while it buffers, and after a resume once playback moves), which avoids a black picture on some Android boxes.
   * Auto-load: one IMDb lookup when a quick search falls back to a full one.
@@ -503,11 +510,11 @@
         </news>
     </extension>
 </addon>
-<addon id="skin.nimbus" version="0.2.14" name="Nimbus Plus"
+<addon id="skin.nimbus" version="0.2.16" name="Nimbus Plus"
 	provider-name="adamsbuilds, Ivar Brandt">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0" />
-		<import addon="script.nimbus.helper" version="0.1.04"/>
+		<import addon="script.nimbus.helper" version="0.1.06"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />

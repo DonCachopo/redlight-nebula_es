@@ -1,18 +1,18 @@
 {
-  "upstream_version": "3.4.2",
+  "upstream_version": "3.4.4",
   "revision": 1,
-  "published_version": "3.4.2.1",
+  "published_version": "3.4.4.1",
   "stats": {
     "py_files": 167,
     "xml_files": 22,
     "setting_ids": 410,
-    "untranslated_labels": 2,
-    "untranslated_descs": 21
+    "untranslated_labels": 0,
+    "untranslated_descs": 0
   },
-  "a4ksubtitles_version": "3.26.1",
+  "a4ksubtitles_version": "3.26.3",
   "nimbus_versions": {
-    "script.nimbus.helper": "0.1.04",
-    "skin.nimbus": "0.2.14"
+    "script.nimbus.helper": "0.1.06",
+    "skin.nimbus": "0.2.16"
   },
   "arctic_fuse_3_versions": {
     "plugin.video.themoviedb.helper": "6.22.9",
