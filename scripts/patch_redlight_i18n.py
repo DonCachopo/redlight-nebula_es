@@ -1012,6 +1012,49 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     open(nav_path, 'w', encoding='utf-8').write(nav_text)
 
+    # 7b. windows/discover.py (translate Discover filter parameters, dialogs & displayed values)
+    disc_path = os.path.join(lib, 'windows', 'discover.py')
+    if os.path.isfile(disc_path):
+        disc_text = open(disc_path, 'r', encoding='utf-8').read()
+        disc_text = replace_once(
+            disc_text,
+            'from modules import meta_lists',
+            'from modules import meta_lists\nfrom modules.i18n import tr\n\ndef _tr_disc_val(val):\n\tif not val or not isinstance(val, str): return val\n\tif \', \' in val: return \', \'.join(tr(p.strip()) for p in val.split(\', \'))\n\treturn tr(val)',
+            'discover.import',
+        )
+        disc_text = replace_once(
+            disc_text,
+            "label = kodi_dialog().input('List Name', defaultt=self.label)",
+            "label = kodi_dialog().input(tr('List Name'), defaultt=self.label)",
+            'discover.list_name_input',
+        )
+        disc_text = replace_once(
+            disc_text,
+            "listitem.setProperty('label1', values['label'])\n\t\t\t\ttry: listitem.setProperty('label2', self.get_attribute(self, values['display_key']))",
+            "listitem.setProperty('label1', tr(values['label']))\n\t\t\t\ttry: listitem.setProperty('label2', _tr_disc_val(self.get_attribute(self, values['display_key'])))",
+            'discover.make_menu',
+        )
+        disc_text = replace_all_exact(
+            disc_text,
+            "kodi_dialog().input(self.chosen_item['label'])",
+            "kodi_dialog().input(tr(self.chosen_item['label']))",
+            'discover.input_label',
+            expected_min=2,
+        )
+        disc_text = replace_once(
+            disc_text,
+            "choice = kodi_dialog().input('Range [B]%s - %s[/B].' % (min_value, max_value), type=1)",
+            "choice = kodi_dialog().input(tr('Range [B]%s - %s[/B].' % (min_value, max_value)), type=1)",
+            'discover.votes_input',
+        )
+        disc_text = replace_once(
+            disc_text,
+            "self.list_item.setProperty('label2', display_key_content)",
+            "self.list_item.setProperty('label2', _tr_disc_val(display_key_content))",
+            'discover.set_key_values',
+        )
+        open(disc_path, 'w', encoding='utf-8').write(disc_text)
+
     # 8. indexers/movies.py, tvshows.py, seasons.py, episodes.py
     for rel_idx, min_hits in (('movies.py', 1), ('tvshows.py', 1), ('episodes.py', 3)):
         p = os.path.join(lib, 'indexers', rel_idx)
