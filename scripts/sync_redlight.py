@@ -21,6 +21,8 @@ import os
 import shutil
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -44,10 +46,22 @@ JURIAL_RAW_BASE = 'https://raw.githubusercontent.com/jurialmunkey/repository.jur
 KODI_UA = 'Kodi/21.0'
 
 
-def fetch_bytes(url):
-    req = urllib.request.Request(url, headers={'User-Agent': KODI_UA})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
+def fetch_bytes(url, retries=3):
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': KODI_UA})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_err = exc
+            if isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429:
+                raise
+            if attempt < retries:
+                wait = attempt * 3
+                print(f'[WARN] Fetch failed ({exc}) for {url}; retrying in {wait}s ({attempt}/{retries})...')
+                time.sleep(wait)
+    raise last_err
 
 
 def get_addon_version_from_xml(addons_xml_url, addon_id):
