@@ -1,7 +1,7 @@
 {
-  "upstream_version": "3.4.5",
+  "upstream_version": "3.4.6",
   "revision": 1,
-  "published_version": "3.4.5.1",
+  "published_version": "3.4.6.1",
   "stats": {
     "py_files": 167,
     "xml_files": 22,
@@ -22,8 +22,8 @@
     "script.module.jurialmunkey": "0.2.41",
     "script.skinvariables": "2.3.25",
     "script.texturemaker": "0.2.11",
-    "skin.arctic.fuse.3": "3.8.8",
-    "skin.arctic.fuse.3 (piers)": "3.8.8"
+    "skin.arctic.fuse.3": "3.8.9",
+    "skin.arctic.fuse.3 (piers)": "3.8.9"
   },
   "repo_addon_version": "1.1.0"
 }
