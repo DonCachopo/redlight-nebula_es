@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Automated bilingual (English default / Spanish selectable) i18n patcher for plugin.video.redlight.
+Automated bilingual (Spanish default / English selectable) + Nebula Community (nebula.sarl)
++ AllDebrid/TorBox + isolated addon ID patcher for plugin.video.redlight -> plugin.video.redlight.nebulacom.
 
 Uses Python 3 standard library only (zero pip dependencies).
 Optionally calls Gemini REST API (when GEMINI_API_KEY is set) to auto-translate any
@@ -21,6 +22,23 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+
+TARGET_ADDON_ID = 'plugin.video.redlight'
+TARGET_PROP_PREFIX = 'redlight'
+TARGET_DISPLAY_NAME = '[COLOR red]Red Light[/COLOR] [COLOR FF7DD3FC]- Nebula Com[/COLOR]'
+TARGET_HIGHLIGHT = 'FF7DD3FC'
+TARGET_ICON_NAME = 'icon_nebulacom.png'
+
+NEBULA_COM_BOOTSTRAP = {
+    'f': '5e3201201b3f6408',
+    'r': 'https://manager.nebula.sarl',
+    'm': [
+        'https://gitlab.com/NebulaCommunity/nebula2027/-/raw/main/',
+    ],
+    'ku': [
+        'https://gitlab.com/NebulaCommunity/nebula-kodi-addon/-/raw/keys/key.json',
+    ],
+}
 
 
 class HookError(RuntimeError):
@@ -348,7 +366,25 @@ def build_settings_xmls(skin_dir, labels_es, descs_es, api_key=''):
         raise HookError('Could not locate Content -> General separator in settings_manager.xml')
     if 'ui.language' not in raw_en:
         raw_en = raw_en[:m.end()] + ui_lang_item + raw_en[m.end():]
-        open(en_path, 'w', encoding='utf-8').write(raw_en)
+
+    # Allow Nebula section to appear when EITHER AllDebrid OR TorBox is authorised & enabled
+    nb_start = raw_en.find('<!-- Nebula:')
+    nb_end = raw_en.find('<!-- EasyNews:', nb_start) if nb_start != -1 else -1
+    if nb_start == -1 or nb_end == -1:
+        raise HookError('Could not locate Nebula block inside settings_manager.xml')
+    nb_block = raw_en[nb_start:nb_end]
+    ad_vis_rx = re.compile(
+        r'([ \t]*)<visible>!String\.IsEqual\(Window\(10000\)\.Property\(redlight\.ad\.token\),empty_setting\)</visible>\r?\n'
+        r'[ \t]*<visible>String\.IsEqual\(Window\(10000\)\.Property\(redlight\.ad\.enabled\),true\)</visible>'
+    )
+    nb_block_new, n_vis = ad_vis_rx.subn(
+        r'\g<1><visible>[!String.IsEqual(Window(10000).Property(redlight.ad.token),empty_setting) + String.IsEqual(Window(10000).Property(redlight.ad.enabled),true)] | [!String.IsEqual(Window(10000).Property(redlight.tb.token),empty_setting) + String.IsEqual(Window(10000).Property(redlight.tb.enabled),true)]</visible>',
+        nb_block,
+    )
+    if n_vis < 6:
+        raise HookError(f'Hook [settings_manager.nebula_ad_or_tb_visible] expected >= 6 matches, found {n_vis}')
+    raw_en = raw_en[:nb_start] + nb_block_new + raw_en[nb_end:]
+    open(en_path, 'w', encoding='utf-8').write(raw_en)
 
     # Parse XML to inspect all translatable strings
     root = ET.fromstring(raw_en)
@@ -405,7 +441,9 @@ def build_settings_xmls(skin_dir, labels_es, descs_es, api_key=''):
                 dict_updated = True
 
     # Build settings_manager_es.xml by replacing text inside XML tags cleanly (preserves formatting & comments!)
-    es_xml = raw_en.replace('REDLIGHT - SETTINGS', 'REDLIGHT - AJUSTES')
+    raw_en = raw_en.replace('REDLIGHT - SETTINGS', 'RED LIGHT - NEBULA COM | SETTINGS')
+    open(en_path, 'w', encoding='utf-8').write(raw_en)
+    es_xml = raw_en.replace('RED LIGHT - NEBULA COM | SETTINGS', 'RED LIGHT - NEBULA COM | AJUSTES')
 
     untranslated_labels = []
     untranslated_descs = []
@@ -575,14 +613,30 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     )
     sc_text = replace_once(
         sc_text,
+        "\t\tif setting_id == 'provider.nebula' and str(setting_value) == 'true' and prev_nebula != 'true':\n"
+        "\t\t\ttry:\n"
+        "\t\t\t\tfrom apis.nebula_api import schedule_sync\n"
+        "\t\t\t\tschedule_sync()\n"
+        "\t\t\texcept: pass",
+        "\t\tif (setting_id == 'provider.nebula' and str(setting_value) == 'true' and prev_nebula != 'true') or (\n"
+        "\t\t\tsetting_id in ('ad.enabled', 'ad.token', 'tb.enabled', 'tb.token') and str(setting_value) not in ('', 'false', 'empty_setting')\n"
+        "\t\t):\n"
+        "\t\t\ttry:\n"
+        "\t\t\t\tfrom apis.nebula_api import schedule_sync\n"
+        "\t\t\t\tschedule_sync()\n"
+        "\t\t\texcept: pass",
+        'settings_cache.nebula_sync_on_debrid',
+    )
+    sc_text = replace_once(
+        sc_text,
         "{'setting_id': 'addon_icon_choice', 'setting_type': 'string', 'setting_default': 'resources/media/addon_icons/icon.png'},",
-        "{'setting_id': 'addon_icon_choice', 'setting_type': 'string', 'setting_default': 'resources/media/addon_icons/icon_nebula.png'},",
+        f"{{'setting_id': 'addon_icon_choice', 'setting_type': 'string', 'setting_default': 'resources/media/addon_icons/{TARGET_ICON_NAME}'}},",
         'settings_cache.default_settings.addon_icon_choice',
     )
     sc_text = replace_once(
         sc_text,
         "{'setting_id': 'addon_icon_choice_name', 'setting_type': 'string', 'setting_default': 'icon.png'},",
-        "{'setting_id': 'addon_icon_choice_name', 'setting_type': 'string', 'setting_default': 'icon_nebula.png'},",
+        f"{{'setting_id': 'addon_icon_choice_name', 'setting_type': 'string', 'setting_default': '{TARGET_ICON_NAME}'}},",
         'settings_cache.default_settings.addon_icon_choice_name',
     )
     sc_text = replace_once(
@@ -622,15 +676,21 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "{'setting_id': 'nebula.priority', 'setting_type': 'action', 'setting_default': '1', 'min_value': '1', 'max_value': '10'},",
         'settings_cache.default_settings.nebula.priority',
     )
+    sc_text = replace_once(
+        sc_text,
+        "{'setting_id': 'provider.nebula_highlight', 'setting_type': 'string', 'setting_default': 'FFB79CFF'},",
+        f"{{'setting_id': 'provider.nebula_highlight', 'setting_type': 'string', 'setting_default': '{TARGET_HIGHLIGHT}'}},",
+        'settings_cache.default_settings.provider.nebula_highlight',
+    )
     open(sc_path, 'w', encoding='utf-8').write(sc_text)
 
-    # 3b. modules/settings.py (consistent fallback defaults for Nebula & meta_language)
+    # 3b. modules/settings.py (Nebula works with AllDebrid OR TorBox + consistent defaults)
     st_path = os.path.join(lib, 'modules', 'settings.py')
     st_text = open(st_path, 'r', encoding='utf-8').read()
     st_text = replace_once(
         st_text,
         "if enabled_debrids_check('ad') and get_setting('redlight.provider.nebula', 'false') == 'true':",
-        "if enabled_debrids_check('ad') and get_setting('redlight.provider.nebula', 'true') == 'true':",
+        "if (enabled_debrids_check('ad') or enabled_debrids_check('tb')) and get_setting('redlight.provider.nebula', 'true') == 'true':",
         'settings.provider.nebula_fallback',
     )
     st_text = replace_once(
@@ -638,6 +698,12 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "nebula_priority = int(get_setting('redlight.nebula.priority', '6'))",
         "nebula_priority = int(get_setting('redlight.nebula.priority', '1'))",
         'settings.nebula_priority_fallback',
+    )
+    st_text = replace_once(
+        st_text,
+        "nebula_highlight = get_setting('redlight.provider.nebula_highlight', 'FFB79CFF')",
+        f"nebula_highlight = get_setting('redlight.provider.nebula_highlight', '{TARGET_HIGHLIGHT}')",
+        'settings.nebula_highlight_fallback',
     )
     st_text = replace_once(
         st_text,
@@ -848,7 +914,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '\t\tfrom modules.i18n import tr\n'
         '\t\tline1 = tr(line1)\n'
         '\texcept: pass\n'
-        "\tkodi_dialog().notification('Red Light', line1, icon or addon_icon_mini(), time, False)",
+        "\tkodi_dialog().notification('Red Light - Nebula Com', line1, icon or addon_icon_mini(), time, False)",
         'kodi_utils.notification',
     )
     ku_text = replace_once(
@@ -860,13 +926,13 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     ku_text = replace_once(
         ku_text,
         "\t\t\ttarget = str(icon_setting).strip()\n\t\t\tif node and current != target:\n\t\t\t\tnode.data = target\n\t\t\t\tchanged = True",
-        "\t\t\ttarget = str(icon_setting).strip()\n\t\t\tif node and current != target and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png')):\n\t\t\t\tnode.data = target\n\t\t\t\tchanged = True",
+        f"\t\t\ttarget = str(icon_setting).strip()\n\t\t\tif node and current != target and not (current.endswith('/{TARGET_ICON_NAME}') and target.endswith(('/icon.png', '/icon_nebula.png'))):\n\t\t\t\tnode.data = target\n\t\t\t\tchanged = True",
         'kodi_utils.sync_addon_xml_keep_nebula_icon',
     )
     ku_text = replace_once(
         ku_text,
         "\t\t\ticon_mismatch = current != target",
-        "\t\t\ticon_mismatch = (current != target) and not (current.endswith('/icon_nebula.png') and target.endswith('/icon.png'))",
+        f"\t\t\ticon_mismatch = (current != target) and not (current.endswith('/{TARGET_ICON_NAME}') and target.endswith(('/icon.png', '/icon_nebula.png')))",
         'kodi_utils.addon_xml_diff_keep_nebula_icon',
     )
     # Translate TextViewer heading & fix upstream BBCode wrapping bug ONLY in Spanish mode (English stays 100% upstream)
@@ -900,7 +966,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
             ku_text = ku_text.replace(old_snip, new_snip, 1)
     open(ku_path, 'w', encoding='utf-8').write(ku_text)
 
-    # 6b. indexers/dialogs.py (UTF-8 safe writes for addon.xml on Windows)
+    # 6b. indexers/dialogs.py (UTF-8 safe writes for addon.xml + don't force ad.enabled on Nebula selection)
     dlg_path = os.path.join(lib, 'indexers', 'dialogs.py')
     dlg_text = open(dlg_path, 'r', encoding='utf-8').read()
     dlg_text = replace_all_exact(
@@ -909,6 +975,12 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         "with open(addon_xml, 'w', encoding='utf-8') as f: f.write(new_xml)",
         'dialogs.addon_xml_utf8',
         expected_min=2,
+    )
+    dlg_text = replace_once(
+        dlg_text,
+        "cloud_scrapers = {'ad_cloud': 'ad.enabled', 'nebula': 'ad.enabled', 'oc_cloud': 'oc.enabled', 'pm_cloud': 'pm.enabled',",
+        "cloud_scrapers = {'ad_cloud': 'ad.enabled', 'oc_cloud': 'oc.enabled', 'pm_cloud': 'pm.enabled',",
+        'dialogs.nebula_not_ad_only',
     )
     open(dlg_path, 'w', encoding='utf-8').write(dlg_text)
 
@@ -1090,8 +1162,14 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     src_text = replace_once(
         src_text,
         'from modules.kodi_utils import get_icon, kodi_dialog, hide_busy_dialog, show_busy_dialog, close_dialog, addon_fanart, select_dialog, ok_dialog, notification, clear_property',
-        'from modules.kodi_utils import get_icon, kodi_dialog, hide_busy_dialog, show_busy_dialog, close_dialog, addon_fanart, select_dialog, ok_dialog, notification, clear_property\nfrom modules.i18n import tr',
+        'from modules.kodi_utils import get_icon, kodi_dialog, hide_busy_dialog, show_busy_dialog, close_dialog, addon_fanart, addon_icon_mini, select_dialog, ok_dialog, notification, clear_property\nfrom modules.i18n import tr',
         'sources.import',
+    )
+    src_text = replace_once(
+        src_text,
+        "'nebula': get_icon('alldebrid')}",
+        "'nebula': addon_icon_mini()}",
+        'sources.nebula_icon',
     )
     src_text = replace_once(
         src_text,
@@ -1150,7 +1228,16 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         '\t\ttry:\n\t\t\tfrom modules.i18n import publish_xml_labels\n\t\t\tpublish_xml_labels()\n\t\texcept: pass\n\t\t_remember_addon_version(new_version)',
         'service.publish_xml_labels',
     )
+    srv_text = replace_once(
+        srv_text,
+        "if get_setting('redlight.provider.nebula', 'false') == 'true' and enabled_debrids_check('ad'):",
+        "if get_setting('redlight.provider.nebula', 'true') == 'true' and (enabled_debrids_check('ad') or enabled_debrids_check('tb')):",
+        'service.nebula_sync_ad_or_tb',
+    )
     open(srv_path, 'w', encoding='utf-8').write(srv_text)
+
+    # 10b. Nebula Community (nebula.sarl) bootstrap + schema v4 + AllDebrid/TorBox playback
+    patch_nebula_community(addon_dir)
 
     # 11. addon.xml (update name, version, Spanish metadata & <news> while keeping upstream <requires> intact!)
     ax_path = os.path.join(addon_dir, 'addon.xml')
@@ -1159,7 +1246,7 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
     upstream_version = m_up.group(1) if m_up else published_version.rsplit('.', 1)[0]
     ax_text, n_name = re.subn(
         r'(<addon\b[^>]*\sname=")[^"]+(")',
-        r'\g<1>[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]\g<2>',
+        rf'\g<1>{TARGET_DISPLAY_NAME}\g<2>',
         ax_text,
         count=1,
     )
@@ -1172,32 +1259,33 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         ax_text = replace_once(
             ax_text,
             '<disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>',
-            '<summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR] (ES/EN)</summary>\n'
-            '        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido &gt; General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>\n'
+            f'<summary lang="es_ES">{TARGET_DISPLAY_NAME} (ES/EN)</summary>\n'
+            '        <description lang="es_ES">Red Light - Nebula Com con catálogo Nebula Community (nebula.sarl) integrado, soporte nativo para AllDebrid y TorBox e interfaz bilingüe Español / Inglés (conservando todos tus ajustes y widgets de Red Light).</description>\n'
             '        <disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>\n'
             '        <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>',
             'addon.xml Spanish metadata',
         )
     news_es = (
-        f'v{published_version} (Red Light + Nebula ES sobre oficial {upstream_version}):\n'
-        '- Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.\n'
+        f'v{published_version} (Red Light - Nebula Com ES sobre oficial {upstream_version}):\n'
+        '- Nuevo catálogo integrado de Nebula Community (nebula.sarl) con clave diaria automática.\n'
+        '- Compatible con AllDebrid y TorBox (WebDL).\n'
+        '- Nuevo nombre «Red Light - Nebula Com» e icono azul cian (conservando tus ajustes, cuentas y widgets).\n'
         '- Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).\n'
-        '- Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).\n'
-        '- Refresco automático de menús al cambiar de idioma.\n'
-        '- Detalle completo en Herramientas &gt; Registro de cambios y utilidades.'
+        '- Nebula Com preconfigurado (Prioridad 1, Comprobar antes de búsqueda completa, Resultados arriba).'
     )
     ax_text, _ = re.subn(r'<news>.*?</news>', f'<news>{news_es}</news>', ax_text, count=1, flags=re.S)
     ax_text = ax_text.replace(
         '<icon>resources/media/addon_icons/icon.png</icon>',
-        '<icon>resources/media/addon_icons/icon_nebula.png</icon>',
+        f'<icon>resources/media/addon_icons/{TARGET_ICON_NAME}</icon>',
     )
     open(ax_path, 'w', encoding='utf-8').write(ax_text)
 
-    # 11b. Install custom fused Red Light + Nebula icon (512x512 PNG) under both new filename
-    # (cache-busting Kodi Textures13.db immediately) and legacy icon.png
+    # 11b. Install custom Red Light - Nebula Com icon (512x512 PNG) under new + legacy names
     custom_icon = os.path.join(templates_dir, 'icon.png')
     if os.path.isfile(custom_icon):
         for rel_icon in (
+            ('resources', 'media', 'addon_icons', TARGET_ICON_NAME),
+            ('resources', 'media', 'addon_icons', 'minis', TARGET_ICON_NAME),
             ('resources', 'media', 'addon_icons', 'icon_nebula.png'),
             ('resources', 'media', 'addon_icons', 'minis', 'icon_nebula.png'),
             ('resources', 'media', 'addon_icons', 'icon.png'),
@@ -1207,23 +1295,332 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
             os.makedirs(os.path.dirname(dst_icon), exist_ok=True)
             shutil.copy2(custom_icon, dst_icon)
 
-    # 12. Prepend Red Light ES changelog header to resources/text/changelog.txt (visible inside Red Light > Tools > Changelog)
+    # 12. Prepend Red Light - Nebula Com changelog header
     cl_path = os.path.join(addon_dir, 'resources', 'text', 'changelog.txt')
     if os.path.isfile(cl_path):
         cl_orig = open(cl_path, 'r', encoding='utf-8').read()
         es_header = (
-            f'[COLOR red][B]Version {published_version} — Edición Red Light ES (base oficial {upstream_version})[/B][/COLOR]\n'
-            '- [B]Interfaz bilingüe Español / Inglés[/B]: traducción completa de menús, diálogos y ajustes. '
-            'Español activo por defecto, con selector instantáneo arriba del todo en [B]Contenido > General > Idioma de la interfaz del addon[/B].\n'
-            '- [B]Metadatos TMDb en español[/B]: idioma de títulos y sinopsis de TMDb configurado en [B]Español (es)[/B] por defecto en instalaciones nuevas.\n'
-            '- [B]Nebula preconfigurado[/B]: activado por defecto en cuanto autorices AllDebrid, con [B]Comprobar antes de la búsqueda completa[/B] activo, '
-            '[B]Mostrar resultados de Nebula arriba[/B] activo y [B]Prioridad 1[/B].\n'
-            '- [B]Refresco automático de menús[/B]: al cambiar el idioma se limpia la caché de directorios y los menús se actualizan al instante.\n\n'
+            f'[COLOR red][B]Version {published_version} — Red Light - Nebula Com (base oficial {upstream_version})[/B][/COLOR]\n'
+            '- [B]Catálogo Nebula Community (nebula.sarl)[/B]: sincronización cifrada autónoma con clave diaria automática (migra automáticamente desde el catálogo anterior).\n'
+            '- [B]AllDebrid y TorBox[/B]: desbloqueo directo de enlaces de Nebula Com tanto con AllDebrid como con TorBox (WebDL).\n'
+            '- [B]Conserva todos tus ajustes y widgets[/B]: mantiene el ID `plugin.video.redlight` con nuevo nombre e icono azul cian.\n'
+            '- [B]Interfaz bilingüe Español / Inglés y metadatos TMDb en español[/B]: español activo por defecto (selector instantáneo en [B]Contenido > General > Idioma de la interfaz del addon[/B]).\n'
+            '- [B]Nebula Com preconfigurado[/B]: activo en cuanto autorices AllDebrid o TorBox, con [B]Comprobar antes de la búsqueda completa[/B], '
+            '[B]Mostrar resultados arriba[/B], [B]Prioridad 1[/B] y resaltado en [COLOR FF7DD3FC]azul cian[/COLOR].\n\n'
             '[COLOR yellow][B]--- Registro oficial de The Red Wizard ---[/B][/COLOR]\n\n'
         )
         open(cl_path, 'w', encoding='utf-8').write(es_header + cl_orig)
 
     return ui_updated
+
+
+def patch_nebula_community(addon_dir):
+    """Configure embedded Nebula Community (nebula.sarl) bootstrap, NBX1 schema v4 fix,
+    strict isolation from external plugin.video.nebula, and AllDebrid + TorBox WebDL unlock."""
+    # 1. Overwrite resources/nebula_sync.json with Nebula Community (nebula.sarl) bootstrap
+    boot_path = os.path.join(addon_dir, 'resources', 'nebula_sync.json')
+    os.makedirs(os.path.dirname(boot_path), exist_ok=True)
+    with open(boot_path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(NEBULA_COM_BOOTSTRAP, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+    # 2. Fix NBX1 schema v4 table unpacking + ignore stale nbx_code on fingerprint switch in apis/nebula_sync.py
+    ns_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_sync.py')
+    ns_text = open(ns_path, 'r', encoding='utf-8').read()
+    ns_text = replace_once(
+        ns_text,
+        "tt, tm, te = (_q(t['name']) for t in schema)",
+        "tt, tm, te = (_q(t['name']) for t in schema[:3])",
+        'nebula_sync.schema_v4_counts',
+    )
+    ns_text = replace_once(
+        ns_text,
+        "active_code = manual_code or normalize_code(local.get('nbx_code') or '')",
+        "active_code = manual_code or (normalize_code(local.get('nbx_code') or '') if local.get('nbx_fpr') == boot['f'] else '')",
+        'nebula_sync.fresh_code_on_fpr_switch',
+    )
+    open(ns_path, 'w', encoding='utf-8').write(ns_text)
+
+    # 3. Patch apis/nebula_api.py:
+    #    - Never fall back to external plugin.video.nebula DB or sync.json
+    #    - Support both AllDebrid (/v4/link/unlock) and TorBox (/v1/api/webdl/*)
+    na_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_api.py')
+    na_text = open(na_path, 'r', encoding='utf-8').read()
+
+    na_text = replace_once(
+        na_text,
+        "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'",
+        "DEFAULT_RESOLVER_URL = 'https://manager.nebula.sarl'",
+        'nebula_api.default_resolver_url',
+    )
+    na_text = replace_once(
+        na_text,
+        "AD_BASE_URL = 'https://api.alldebrid.com/v4'",
+        "AD_BASE_URL = 'https://api.alldebrid.com/v4'\nTB_BASE_URL = 'https://api.torbox.app/v1/api'",
+        'nebula_api.tb_base_url',
+    )
+
+    na_text = replace_once(
+        na_text,
+        "def get_catalog_db_path():\n"
+        "\town = get_own_db_path()\n"
+        "\tif own and os.path.isfile(own):\n"
+        "\t\treturn own\n"
+        "\treturn _external_nebula_db_path()\n\n\n"
+        "def account_ready():\n"
+        "\t\"\"\"Nebula plays only through Red Light's authorised, enabled All Debrid account.\"\"\"\n"
+        "\ttoken = (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n"
+        "\tif not token or token == 'empty_setting':\n"
+        "\t\treturn False\n"
+        "\treturn get_setting('redlight.ad.enabled', 'false') == 'true'\n\n\n"
+        "def nebula_enabled():\n"
+        "\treturn get_setting('redlight.provider.nebula', 'false') == 'true'\n\n\n"
+        "def get_alldebrid_apikey():\n"
+        "\tif not account_ready():\n"
+        "\t\treturn ''\n"
+        "\treturn (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n\n\n"
+        "def is_available():\n"
+        "\treturn bool(nebula_enabled() and get_catalog_db_path() and get_alldebrid_apikey())",
+        "def get_catalog_db_path():\n"
+        "\t\"\"\"Use ONLY this addon's own Nebula Community SQLite catalog (never external plugin.video.nebula).\"\"\"\n"
+        "\town = get_own_db_path()\n"
+        "\tif own and os.path.isfile(own):\n"
+        "\t\treturn own\n"
+        "\treturn ''\n\n\n"
+        "def ad_account_ready():\n"
+        "\ttoken = (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n"
+        "\tif not token or token == 'empty_setting':\n"
+        "\t\treturn False\n"
+        "\treturn get_setting('redlight.ad.enabled', 'false') == 'true'\n\n\n"
+        "def tb_account_ready():\n"
+        "\ttoken = (get_setting('redlight.tb.token', 'empty_setting') or '').strip()\n"
+        "\tif not token or token == 'empty_setting':\n"
+        "\t\treturn False\n"
+        "\treturn get_setting('redlight.tb.enabled', 'false') == 'true'\n\n\n"
+        "def account_ready():\n"
+        "\t\"\"\"Nebula Com plays through an authorised, enabled AllDebrid or TorBox account.\"\"\"\n"
+        "\treturn ad_account_ready() or tb_account_ready()\n\n\n"
+        "def nebula_enabled():\n"
+        "\treturn get_setting('redlight.provider.nebula', 'true') == 'true'\n\n\n"
+        "def get_alldebrid_apikey():\n"
+        "\tif not ad_account_ready():\n"
+        "\t\treturn ''\n"
+        "\treturn (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n\n\n"
+        "def get_torbox_apikey():\n"
+        "\tif not tb_account_ready():\n"
+        "\t\treturn ''\n"
+        "\treturn (get_setting('redlight.tb.token', 'empty_setting') or '').strip()\n\n\n"
+        "def is_available():\n"
+        "\treturn bool(nebula_enabled() and get_catalog_db_path() and account_ready())",
+        'nebula_api.db_and_accounts',
+    )
+
+    # Isolate load_sync_bootstrap so external plugin.video.nebula NEVER overrides nebula.sarl bootstrap
+    boot_rx = re.compile(
+        r'def load_sync_bootstrap\(\):.*?(?=\r?\n\r?\ndef _manual_daily_key\(\):)',
+        re.S,
+    )
+    boot_repl = (
+        "def load_sync_bootstrap():\n"
+        "\t\"\"\"Load Nebula Community (nebula.sarl) bootstrap config strictly from this addon's embedded nebula_sync.json.\"\"\"\n"
+        "\trl_addon = _addon(REDLIGHT_ADDON_ID)\n"
+        "\trl_candidates = []\n"
+        "\tif rl_addon is not None:\n"
+        "\t\ttry:\n"
+        "\t\t\trl_candidates.append(os.path.join(_translate(rl_addon.getAddonInfo('path')), 'resources', 'nebula_sync.json'))\n"
+        "\t\texcept Exception:\n"
+        "\t\t\tpass\n"
+        "\trl_candidates.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'nebula_sync.json')))\n"
+        "\tfor path in rl_candidates:\n"
+        "\t\tdata = _read_json_file(path)\n"
+        "\t\tif data:\n"
+        "\t\t\treturn dict(data)\n"
+        "\treturn {}"
+    )
+    na_text, n_boot = boot_rx.subn(boot_repl, na_text, count=1)
+    if n_boot != 1:
+        raise HookError(f'Hook [nebula_api.load_sync_bootstrap] expected 1 match, found {n_boot}')
+
+    na_text = replace_once(
+        na_text,
+        "xbmcgui.Dialog().notification('Nebula', 'Authorise and enable All Debrid first', time=4000)",
+        "from modules.i18n import tr\n\t\t\txbmcgui.Dialog().notification('Nebula Com', tr('Authorise and enable All Debrid or TorBox first'), time=4000)",
+        'nebula_api.account_ready_msg',
+    )
+    na_text = replace_once(
+        na_text,
+        "progress.create('Red Light - Nebula', 'Checking Nebula catalog...')",
+        "progress.create('Red Light - Nebula Com', 'Checking Nebula Com catalog...')",
+        'nebula_api.progress_title',
+    )
+
+    # Add TorBox WebDL unlock + dual AllDebrid / TorBox fallback in resolve_playback_url
+    resolve_rx = re.compile(r'def resolve_playback_url\(item\):.*$', re.S)
+    torbox_and_resolve = (
+        "def _unlock_torbox(api_key, raw_url, timeout=30):\n"
+        "\t\"\"\"Unlock a direct hoster link (e.g. 1fichier) via TorBox WebDL API.\"\"\"\n"
+        "\tclean_url = _strip_fragment(raw_url)\n"
+        "\tif not clean_url:\n"
+        "\t\treturn '', 'EMPTY_URL'\n"
+        "\theaders = {\n"
+        "\t\t'Authorization': 'Bearer %s' % api_key,\n"
+        "\t\t'User-Agent': 'Red Light for Kodi',\n"
+        "\t\t'Accept': 'application/json',\n"
+        "\t}\n"
+        "\tsession = requests.Session()\n"
+        "\ttry:\n"
+        "\t\tresp = session.post(\n"
+        "\t\t\t'%s/webdl/createwebdownload' % TB_BASE_URL,\n"
+        "\t\t\theaders=headers,\n"
+        "\t\t\tdata={'link': clean_url},\n"
+        "\t\t\ttimeout=timeout,\n"
+        "\t\t)\n"
+        "\t\tpayload = resp.json() if resp.content else {}\n"
+        "\texcept Exception as exc:\n"
+        "\t\tlogger('nebula API', 'TorBox createwebdownload error: %s' % exc)\n"
+        "\t\treturn '', 'TB_NETWORK'\n"
+        "\tif _is_cancelled():\n"
+        "\t\treturn '', 'CANCELLED'\n"
+        "\tif not isinstance(payload, dict) or not payload.get('success'):\n"
+        "\t\terr = (payload.get('error') or payload.get('detail') or 'TB_CREATE_FAILED') if isinstance(payload, dict) else 'TB_CREATE_FAILED'\n"
+        "\t\tlogger('nebula API', 'TorBox createwebdownload rejected: %s' % err)\n"
+        "\t\treturn '', str(err)\n"
+        "\tdata = payload.get('data') or {}\n"
+        "\tweb_id = None\n"
+        "\tif isinstance(data, dict):\n"
+        "\t\tfor key in ('webdownload_id', 'web_id', 'id'):\n"
+        "\t\t\tif data.get(key) is not None:\n"
+        "\t\t\t\tweb_id = data.get(key)\n"
+        "\t\t\t\tbreak\n"
+        "\tif web_id is None:\n"
+        "\t\treturn '', 'TB_NO_WEB_ID'\n\n"
+        "\tfile_id = None\n"
+        "\tdeadline = time.monotonic() + 45.0\n"
+        "\twhile time.monotonic() < deadline:\n"
+        "\t\tif _is_cancelled():\n"
+        "\t\t\treturn '', 'CANCELLED'\n"
+        "\t\ttry:\n"
+        "\t\t\tr_list = session.get(\n"
+        "\t\t\t\t'%s/webdl/mylist' % TB_BASE_URL,\n"
+        "\t\t\t\theaders=headers,\n"
+        "\t\t\t\tparams={'id': str(web_id), 'bypass_cache': 'true'},\n"
+        "\t\t\t\ttimeout=timeout,\n"
+        "\t\t\t)\n"
+        "\t\t\tpl = r_list.json() if r_list.content else {}\n"
+        "\t\texcept Exception:\n"
+        "\t\t\tpl = {}\n"
+        "\t\tentry = pl.get('data') if isinstance(pl, dict) and pl.get('success') else None\n"
+        "\t\tif isinstance(entry, list):\n"
+        "\t\t\tentry = next((x for x in entry if isinstance(x, dict) and str(x.get('id')) == str(web_id)), entry[0] if entry else None)\n"
+        "\t\tif isinstance(entry, dict):\n"
+        "\t\t\tstate = str(entry.get('download_state') or '').lower()\n"
+        "\t\t\tif state in ('error', 'failed', 'reported'):\n"
+        "\t\t\t\treturn '', 'TB_DOWNLOAD_FAILED'\n"
+        "\t\t\tfiles = entry.get('files') or []\n"
+        "\t\t\tready = bool(entry.get('download_present') or entry.get('download_finished') or state in ('cached', 'completed', 'ready'))\n"
+        "\t\t\tif files and ready:\n"
+        "\t\t\t\tbest = max(files, key=lambda f: int(f.get('size') or 0) if isinstance(f, dict) else 0)\n"
+        "\t\t\t\tif isinstance(best, dict) and best.get('id') is not None:\n"
+        "\t\t\t\t\tfile_id = best.get('id')\n"
+        "\t\t\t\t\tbreak\n"
+        "\t\tif _sleep_cancelable(1.5):\n"
+        "\t\t\treturn '', 'CANCELLED'\n\n"
+        "\tif file_id is None:\n"
+        "\t\tlogger('nebula API', 'TorBox webdl timed out waiting for file_id (web_id=%s)' % web_id)\n"
+        "\t\treturn '', 'TB_TIMEOUT'\n\n"
+        "\ttry:\n"
+        "\t\tr_dl = session.get(\n"
+        "\t\t\t'%s/webdl/requestdl' % TB_BASE_URL,\n"
+        "\t\t\theaders=headers,\n"
+        "\t\t\tparams={'token': api_key, 'web_id': str(web_id), 'file_id': str(file_id)},\n"
+        "\t\t\ttimeout=timeout,\n"
+        "\t\t)\n"
+        "\t\tpl_dl = r_dl.json() if r_dl.content else {}\n"
+        "\texcept Exception as exc:\n"
+        "\t\tlogger('nebula API', 'TorBox requestdl error: %s' % exc)\n"
+        "\t\treturn '', 'TB_REQUESTDL_ERR'\n"
+        "\tif isinstance(pl_dl, dict) and pl_dl.get('success'):\n"
+        "\t\td = pl_dl.get('data')\n"
+        "\t\tif isinstance(d, str) and d.strip():\n"
+        "\t\t\treturn d.strip(), ''\n"
+        "\t\tif isinstance(d, dict):\n"
+        "\t\t\tfor key in ('download', 'download_url', 'url', 'link'):\n"
+        "\t\t\t\tif d.get(key):\n"
+        "\t\t\t\t\treturn str(d[key]).strip(), ''\n"
+        "\treturn '', 'TB_NO_LINK'\n\n\n"
+        "def resolve_playback_url(item):\n"
+        "\t\"\"\"Resolve a Nebula Com item into a direct stream URL via AllDebrid and/or TorBox.\"\"\"\n"
+        "\tif not item or _is_cancelled():\n"
+        "\t\treturn None\n"
+        "\tad_key = get_alldebrid_apikey()\n"
+        "\ttb_key = get_torbox_apikey()\n"
+        "\tif not ad_key and not tb_key:\n"
+        "\t\tlogger('nebula API', 'No AllDebrid or TorBox API key configured')\n"
+        "\t\treturn None\n\n"
+        "\traw_url = (item.get('url_dl') or item.get('url') or '').strip()\n"
+        "\tprevious_url = (item.get('previous_url') or '').strip()\n"
+        "\tif not raw_url:\n"
+        "\t\treturn None\n\n"
+        "\tprimary, previous = _resolve_nebula_ref(raw_url, fallback_previous=previous_url)\n"
+        "\tif not primary or _is_cancelled():\n"
+        "\t\treturn None\n\n"
+        "\tif ad_key:\n"
+        "\t\tdirect_url, err_code = _unlock_alldebrid(ad_key, primary)\n"
+        "\t\tif direct_url:\n"
+        "\t\t\treturn direct_url\n"
+        "\t\tif err_code == 'CANCELLED':\n"
+        "\t\t\treturn None\n"
+        "\t\tif previous and err_code in ('LINK_DOWN', 'LINK_ERROR', 'LINK_HOST_UNAVAILABLE'):\n"
+        "\t\t\tlogger('nebula API', 'AllDebrid primary link failed (%s), retrying previous_url' % err_code)\n"
+        "\t\t\tdirect_url, err_code = _unlock_alldebrid(ad_key, previous)\n"
+        "\t\t\tif direct_url:\n"
+        "\t\t\t\treturn direct_url\n"
+        "\t\t\tif err_code == 'CANCELLED':\n"
+        "\t\t\t\treturn None\n\n"
+        "\tif tb_key and not _is_cancelled():\n"
+        "\t\tdirect_url, err_code = _unlock_torbox(tb_key, primary)\n"
+        "\t\tif direct_url:\n"
+        "\t\t\treturn direct_url\n"
+        "\t\tif err_code == 'CANCELLED':\n"
+        "\t\t\treturn None\n"
+        "\t\tif previous:\n"
+        "\t\t\tlogger('nebula API', 'TorBox primary link failed (%s), retrying previous_url' % err_code)\n"
+        "\t\t\tdirect_url, _ = _unlock_torbox(tb_key, previous)\n"
+        "\t\t\tif direct_url:\n"
+        "\t\t\t\treturn direct_url\n"
+        "\treturn None\n"
+    )
+    na_text, n_res = resolve_rx.subn(torbox_and_resolve, na_text, count=1)
+    if n_res != 1:
+        raise HookError(f'Hook [nebula_api.resolve_playback_url] expected 1 match, found {n_res}')
+
+    open(na_path, 'w', encoding='utf-8').write(na_text)
+
+
+def isolate_addon_identity(addon_dir):
+    """Rewrite addon ID and Kodi Window(10000) property/alarm/cache prefixes across all
+    text files so plugin.video.redlight.nebulacom coexists alongside plugin.video.redlight
+    with zero collisions. Renames the top-level directory and returns the new path."""
+    prop_rx = re.compile(r'(?<![/.a-zA-Z0-9_])redlight\.(?!py\b|bak\b)')
+    for dp, dnames, fnames in os.walk(addon_dir):
+        dnames[:] = [d for d in dnames if d != '__pycache__']
+        for fn in fnames:
+            if not fn.endswith(('.py', '.xml', '.txt')):
+                continue
+            fp = os.path.join(dp, fn)
+            raw = open(fp, 'r', encoding='utf-8').read()
+            new = raw.replace('plugin.video.redlight', TARGET_ADDON_ID)
+            new = prop_rx.sub(f'{TARGET_PROP_PREFIX}.', new)
+            new = new.replace("'redlight_%s_", f"'{TARGET_PROP_PREFIX}_%s_")
+            new = new.replace('AlarmClock(redlight_', f'AlarmClock({TARGET_PROP_PREFIX}_')
+            if new != raw:
+                open(fp, 'w', encoding='utf-8').write(new)
+
+    parent = os.path.dirname(addon_dir)
+    new_dir = os.path.join(parent, TARGET_ADDON_ID)
+    if os.path.abspath(addon_dir) != os.path.abspath(new_dir):
+        os.rename(addon_dir, new_dir)
+    return new_dir
 
 
 def patch_small_skin_xmls(skin_dir):
@@ -1276,16 +1673,22 @@ def validate_addon_tree(addon_dir):
     if 'ui.language' not in en_ids:
         raise HookError('ui.language missing from settings_manager.xml')
 
-    # 4. Verify every redlight.ui.lbl.<key> referenced in skin XMLs exists in i18n.py
+    # 4. Verify every redlight_nc.ui.lbl.<key> referenced in skin XMLs exists in i18n.py
     i18n_src = open(os.path.join(addon_dir, 'resources', 'lib', 'modules', 'i18n.py'), encoding='utf-8').read()
     defined_lbls = set(re.findall(r"^\t'([a-z0-9_]+)':\s*\(", i18n_src, re.M))
     used_lbls = set()
+    lbl_rx = re.compile(rf'{re.escape(TARGET_PROP_PREFIX)}\.ui\.lbl\.([a-z0-9_]+)')
     for fn in os.listdir(skin_dir):
         if fn.endswith('.xml'):
-            used_lbls.update(re.findall(r'redlight\.ui\.lbl\.([a-z0-9_]+)', open(os.path.join(skin_dir, fn), encoding='utf-8').read()))
+            used_lbls.update(lbl_rx.findall(open(os.path.join(skin_dir, fn), encoding='utf-8').read()))
     missing_lbls = used_lbls - defined_lbls
     if missing_lbls:
-        raise HookError(f'Undefined redlight.ui.lbl keys in skin XMLs: {sorted(missing_lbls)}')
+        raise HookError(f'Undefined {TARGET_PROP_PREFIX}.ui.lbl keys in skin XMLs: {sorted(missing_lbls)}')
+
+    # 5. Verify embedded Nebula Community bootstrap is present and valid
+    boot_check = json.load(open(os.path.join(addon_dir, 'resources', 'nebula_sync.json'), encoding='utf-8'))
+    if boot_check.get('f') != NEBULA_COM_BOOTSTRAP['f'] or boot_check.get('r') != NEBULA_COM_BOOTSTRAP['r']:
+        raise HookError(f'Unexpected nebula_sync.json content: {boot_check}')
 
     return py_count, xml_count, len(en_ids)
 
@@ -1315,8 +1718,9 @@ def pack_kodi_zip(addon_dir, out_zip):
         if bad is not None:
             raise RuntimeError(f'Corrupt zip member: {bad}')
         infos = zf.infolist()
-        if not infos or not infos[0].is_dir() or infos[0].filename != 'plugin.video.redlight/':
-            raise RuntimeError('ZIP root directory entry plugin.video.redlight/ missing!')
+        expected_root = f'{TARGET_ADDON_ID}/'
+        if not infos or not infos[0].is_dir() or infos[0].filename != expected_root:
+            raise RuntimeError(f'ZIP root directory entry {expected_root} missing!')
     return dir_count, file_count
 
 
@@ -1331,7 +1735,7 @@ def patch_zip(input_zip, output_zip, published_version, translations_dir, templa
     ui_extra = json.load(open(ui_path, encoding='utf-8'))
     tips_es = json.load(open(tips_path, encoding='utf-8')) if os.path.isfile(tips_path) else {}
 
-    with tempfile.TemporaryDirectory(prefix='rl_es_patch_') as tmp:
+    with tempfile.TemporaryDirectory(prefix='rl_nc_patch_') as tmp:
         with zipfile.ZipFile(input_zip, 'r') as zf:
             zf.extractall(tmp)
         addon_dir = os.path.join(tmp, 'plugin.video.redlight')

@@ -568,10 +568,12 @@ _ES_EXACT = {
 	'Account authorised.': 'Cuenta autorizada.',
 	'Authorisation failed.': 'Error de autorización.',
 	'All Debrid Authorisation Reset': 'Autorización de All Debrid restablecida',
-	'Nebula Catalog Synced': 'Catálogo de Nebula sincronizado',
-	'Nebula Sync Failed': 'Error al sincronizar Nebula',
+	'Nebula Catalog Synced': 'Catálogo de Nebula Com sincronizado',
+	'Nebula Sync Failed': 'Error al sincronizar Nebula Com',
 	'Catalog sync already in progress': 'Ya hay una sincronización del catálogo en curso',
 	'Catalog sync cancelled': 'Sincronización del catálogo cancelada',
+	'Authorise and enable All Debrid or TorBox first': 'Autoriza y activa primero AllDebrid o TorBox',
+	'Authorise and enable All Debrid first': 'Autoriza y activa primero AllDebrid o TorBox',
 
 	# Settings options display labels
 	'Off': 'Desactivado',
