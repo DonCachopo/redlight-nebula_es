@@ -167,7 +167,7 @@ Estos complementos van **aparte** y **no son necesarios** para usar Red Light + 
 <details>
 <summary><b>¿Cómo se actualiza el addon cuando el autor saca una versión nueva?</b></summary>
 
-No tienes que hacer nada. Este repositorio revisa automáticamente las versiones oficiales de **Red Light**, **a4kSubtitles**, **Nimbus Plus** y **Arctic Fuse 3** cada 6 horas. Cuando sale una versión nueva de Red Light, aplica nuestra traducción al español, verifica que todo funcione sin errores y publica la actualización automáticamente para que **Kodi la instale sola**.
+No tienes que hacer nada. Este repositorio revisa automáticamente las versiones oficiales de **Red Light**, **a4kSubtitles**, **Nimbus Plus** y **Arctic Fuse 3** una vez al día. Cuando sale una versión nueva de Red Light, aplica nuestra traducción al español, verifica que todo funcione sin errores y publica la actualización automáticamente para que **Kodi la instale sola**.
 </details>
 
 <details>
@@ -210,7 +210,7 @@ All credit and gratitude for creating, maintaining, and developing **Red Light**
 <details>
 <summary><b>🔧 Información técnica para el administrador del repositorio</b></summary>
 
-- **Workflow automático:** [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) (se ejecuta cada 6 horas o manualmente desde **Actions → Sync Red Light ES → Run workflow**).
+- **Workflow automático:** [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) (se ejecuta una vez al día o manualmente desde **Actions → Sync Red Light ES → Run workflow**).
 - **Traducción automática de futuras opciones nuevas:** gestionada mediante el secreto `GEMINI_API_KEY` en *Settings → Secrets and variables → Actions*. Las traducciones generadas se guardan automáticamente en `scripts/translations/*.json`.
 - **Seguridad ante cambios grandes:** antes de publicar se compilan todos los `.py` y se validan todos los `.xml`. Si un refactor del autor rompe un enganche, el workflow se detiene sin publicar nada roto y abre un Issue automáticamente.
 </details>
