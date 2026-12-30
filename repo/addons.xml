@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR]" version="3.4.7.1" provider-name="[COLOR red]The Red Wizard[/COLOR]">
+<addon id="plugin.video.redlight" name="[COLOR red]Red Light[/COLOR] [COLOR FF7DD3FC]- Nebula Com[/COLOR]" version="3.4.7.2" provider-name="[COLOR red]The Red Wizard[/COLOR]">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -18,8 +18,8 @@
 * AIOStreams, Orion and Nebula
 * EasyNews, Local Folders and NZB Indexers
 * MDBList, PunchPlay, Simkl, TMDb Lists, Trakt and WeTrakr</description>
-        <summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FFB79CFF]+ Nebula[/COLOR] (ES/EN)</summary>
-        <description lang="es_ES">Red Light + Nebula con interfaz bilingüe Español / Inglés (selector en Contenido &gt; General). Incluye soporte oficial de Nebula, AllDebrid, Real-Debrid, Premiumize, TorBox, Offcloud, EasyNews, AIOStreams, NZB y listas.</description>
+        <summary lang="es_ES">[COLOR red]Red Light[/COLOR] [COLOR FF7DD3FC]- Nebula Com[/COLOR] (ES/EN)</summary>
+        <description lang="es_ES">Red Light - Nebula Com con catálogo Nebula Community (nebula.sarl) integrado, soporte nativo para AllDebrid y TorBox e interfaz bilingüe Español / Inglés (conservando todos tus ajustes y widgets de Red Light).</description>
         <disclaimer lang="en">The author of this add-on does not host any content and has no affiliation with the content providers</disclaimer>
         <disclaimer lang="es_ES">El autor de este complemento no aloja ningún contenido ni tiene afiliación alguna con los proveedores de contenido</disclaimer>
         <language>en</language>
@@ -28,14 +28,14 @@
         <forum>https://t.me/+X-lt1ZDii3I3YjA0</forum>
         <website>https://redwizard.xyz/</website> 
         <source>https://github.com/The-Red-Wizard/TheRedWizard</source>
-        <news>v3.4.7.1 (Red Light + Nebula ES sobre oficial 3.4.7):
-- Nuevo nombre «Red Light + Nebula» y nuevo icono fusionado.
+        <news>v3.4.7.2 (Red Light - Nebula Com ES sobre oficial 3.4.7):
+- Nuevo catálogo integrado de Nebula Community (nebula.sarl) con clave diaria automática.
+- Compatible con AllDebrid y TorBox (WebDL).
+- Nuevo nombre «Red Light - Nebula Com» e icono azul cian (conservando tus ajustes, cuentas y widgets).
 - Interfaz y metadatos TMDb en Español por defecto (selector ES/EN arriba en Contenido &gt; General).
-- Nebula preconfigurado al autorizar AllDebrid (Prioridad 1, Comprobar antes de búsqueda completa y Resultados arriba).
-- Refresco automático de menús al cambiar de idioma.
-- Detalle completo en Herramientas &gt; Registro de cambios y utilidades.</news>
+- Nebula Com preconfigurado (Prioridad 1, Comprobar antes de búsqueda completa, Resultados arriba).</news>
         <assets>
-            <icon>resources/media/addon_icons/icon_nebula.png</icon>
+            <icon>resources/media/addon_icons/icon_nebulacom.png</icon>
             <fanart>resources/media/fanart.jpg</fanart>
         </assets>
     </extension>
@@ -64,10 +64,10 @@
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
-        <summary lang="es_ES">Repositorio en Español para Red Light (con Nebula), a4kSubtitles y skins Nimbus Plus / Arctic Fuse 3</summary>
-        <summary lang="en_GB">Spanish / English repository for Red Light (with Nebula), a4kSubtitles, and Nimbus Plus / Arctic Fuse 3 skins</summary>
-        <description lang="es_ES">Actualizaciones automáticas de Red Light bilingüe (Español por defecto), a4kSubtitles y las skins Nimbus Plus y Arctic Fuse 3.</description>
-        <description lang="en_GB">Automatic updates of bilingual Red Light (Spanish default), a4kSubtitles, and Nimbus Plus &amp; Arctic Fuse 3 skins.</description>
+        <summary lang="es_ES">Repositorio en Español para Red Light - Nebula Com (nebula.sarl, AllDebrid y TorBox), a4kSubtitles y skins Nimbus Plus / Arctic Fuse 3</summary>
+        <summary lang="en_GB">Spanish / English repository for Red Light - Nebula Com (nebula.sarl, AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus / Arctic Fuse 3 skins</summary>
+        <description lang="es_ES">Actualizaciones automáticas de Red Light - Nebula Com bilingüe (Español por defecto, catálogo Nebula Community nebula.sarl con AllDebrid y TorBox), a4kSubtitles y las skins Nimbus Plus y Arctic Fuse 3.</description>
+        <description lang="en_GB">Automatic updates of bilingual Red Light - Nebula Com (Spanish default, Nebula Community nebula.sarl catalog with AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus &amp; Arctic Fuse 3 skins.</description>
         <platform>all</platform>
         <assets>
             <icon>icon.png</icon>
