@@ -2,8 +2,8 @@ name: Sync Red Light ES
 
 on:
   schedule:
-    # Revisa el repositorio oficial de Red Light cada 6 horas
-    - cron: '15 */6 * * *'
+    # Revisa el repositorio oficial de Red Light una vez al día (04:15 UTC)
+    - cron: '15 4 * * *'
   workflow_dispatch:
     inputs:
       force:
