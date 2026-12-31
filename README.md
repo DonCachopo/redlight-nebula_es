@@ -1,6 +1,6 @@
 # 🎬 Red Light - Nebula Com (ES) para Kodi — Guía paso a paso
 
-Bienvenido al repositorio de **Red Light - Nebula Com (Edición Bilingüe Español / Inglés)** para **Kodi**, con el catálogo comunitario de **Nebula Community (`nebula.sarl`)** integrado de forma nativa para **encontrar y reproducir fácilmente películas y series dobladas al español (castellano / latino)** mediante **AllDebrid o TorBox**, con los menús en español y actualizado automáticamente.
+Bienvenido al repositorio de **Red Light - Nebula Com (Edición Bilingüe Español / Inglés)** para **Kodi**, con el catálogo comunitario de **Nebula Community (`nebula.sarl`)** integrado de forma nativa para **encontrar y reproducir fácilmente películas y series dobladas al español (castellano)** mediante **AllDebrid o TorBox**, con los menús en español y actualizado automáticamente.
 
 Además, ofrece **integración total con Trakt** *(historial de visionado, progreso de series, listas, pendientes, favoritos y sincronización entre dispositivos — compatible también con Simkl, MDBList y TMDb)*.
 
