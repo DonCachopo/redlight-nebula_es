@@ -42,6 +42,9 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
    ```
 6. Pulsa **Aceptar** *(o **OK**)* para guardar.
 
+> [!TIP]
+> **Truco para no teclear la URL con el mando de la TV:** si usas Kodi en una tele o TV Box, puedes conectar la app **Yatse** *(Android)* o **Kore** *(Android / iOS)* desde el móvil y **copiar y pegar directamente la dirección** en el teclado de Kodi, evitando errores con las minúsculas o el guion bajo.
+
 ---
 
 ## Paso 3 — Instalar el repositorio en Kodi
