@@ -124,6 +124,18 @@ def rebuild_repository(root_dir):
     with open(os.path.join(repo_root, 'addons.xml.md5'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(md5_hex)
 
+    # Keep empty valid addons.xml stubs for legacy v1.1.0 jurial_* dirs so existing
+    # Kodi installs running repository.redlight.es-1.1.0 don't hit HTTP 404 and abort refresh
+    empty_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n</addons>\n'
+    empty_md5 = hashlib.md5(empty_xml.encode('utf-8')).hexdigest()
+    for legacy_dir in ('jurial_common', 'jurial_omega', 'jurial_piers'):
+        ld_path = os.path.join(repo_root, legacy_dir)
+        os.makedirs(ld_path, exist_ok=True)
+        with open(os.path.join(ld_path, 'addons.xml'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(empty_xml)
+        with open(os.path.join(ld_path, 'addons.xml.md5'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(empty_md5)
+
     # Write Kodi File Manager compatible index.html at site root
     links = [f'<li><a href="{repo_zip_name}">{repo_zip_name}</a></li>']
     for aid in INDEX_EXTRA_ORDER:
