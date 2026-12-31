@@ -1,10 +1,10 @@
 {
   "upstream_version": "3.4.7",
-  "revision": 2,
-  "published_version": "3.4.7.2",
+  "revision": 3,
+  "published_version": "3.4.7.3",
   "stats": {
     "py_files": 167,
-    "xml_files": 22,
+    "xml_files": 23,
     "setting_ids": 410,
     "untranslated_labels": 0,
     "untranslated_descs": 0
