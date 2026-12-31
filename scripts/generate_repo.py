@@ -3,7 +3,7 @@
 Generates Kodi repository artifacts for DonCachopo/redlight-nebula_es:
 - repo/repository.redlight.es/addon.xml + repository.redlight.es-<ver>.zip
 - root repository.redlight.es-<ver>.zip
-- repo/addons.xml + repo/addons.xml.md5
+- repo/addons.xml + repo/addons.xml.md5 (Red Light - Nebula Com + repo addons only)
 - root index.html (Kodi File Manager compatible directory listing)
 """
 import hashlib
@@ -17,7 +17,14 @@ GITHUB_USER = 'DonCachopo'
 GITHUB_REPO = 'redlight-nebula_es'
 PAGES_BASE = f'https://{GITHUB_USER.lower()}.github.io/{GITHUB_REPO}'
 REPO_ADDON_ID = 'repository.redlight.es'
-REPO_ADDON_VERSION = '1.1.0'
+REPO_ADDON_VERSION = '1.2.0'
+
+INDEX_EXTRA_ORDER = (
+    'repository.adamsbuilds',
+    'repository.jurialmunkey',
+    'repository.a4ksubtitles',
+    'plugin.video.redlight',
+)
 
 
 def build_repo_addon_xml():
@@ -30,27 +37,12 @@ def build_repo_addon_xml():
         f'            <checksum>{PAGES_BASE}/repo/addons.xml.md5</checksum>\n'
         f'            <datadir zip="true">{PAGES_BASE}/repo/</datadir>\n'
         '        </dir>\n'
-        '        <dir>\n'
-        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_common/addons.xml</info>\n'
-        f'            <checksum>{PAGES_BASE}/repo/jurial_common/addons.xml.md5</checksum>\n'
-        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/</datadir>\n'
-        '        </dir>\n'
-        '        <dir minversion="21.90.901">\n'
-        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_piers/addons.xml</info>\n'
-        f'            <checksum>{PAGES_BASE}/repo/jurial_piers/addons.xml.md5</checksum>\n'
-        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/piers/zips/</datadir>\n'
-        '        </dir>\n'
-        '        <dir minversion="20.9.1">\n'
-        f'            <info compressed="false">{PAGES_BASE}/repo/jurial_omega/addons.xml</info>\n'
-        f'            <checksum>{PAGES_BASE}/repo/jurial_omega/addons.xml.md5</checksum>\n'
-        '            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/omega/zips/</datadir>\n'
-        '        </dir>\n'
         '    </extension>\n'
         '    <extension point="xbmc.addon.metadata">\n'
-        '        <summary lang="es_ES">Repositorio en Español para Red Light - Nebula Com (nebula.sarl, AllDebrid y TorBox), a4kSubtitles y skins Nimbus Plus / Arctic Fuse 3</summary>\n'
-        '        <summary lang="en_GB">Spanish / English repository for Red Light - Nebula Com (nebula.sarl, AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus / Arctic Fuse 3 skins</summary>\n'
-        '        <description lang="es_ES">Actualizaciones automáticas de Red Light - Nebula Com bilingüe (Español por defecto, catálogo Nebula Community nebula.sarl con AllDebrid y TorBox), a4kSubtitles y las skins Nimbus Plus y Arctic Fuse 3.</description>\n'
-        '        <description lang="en_GB">Automatic updates of bilingual Red Light - Nebula Com (Spanish default, Nebula Community nebula.sarl catalog with AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus &amp; Arctic Fuse 3 skins.</description>\n'
+        '        <summary lang="es_ES">Repositorio en Español para Red Light - Nebula Com y accesos a los repos oficiales de Nimbus Plus, Arctic Fuse 3 y a4kSubtitles</summary>\n'
+        '        <summary lang="en_GB">Spanish / English repository for Red Light - Nebula Com plus official repos for Nimbus Plus, Arctic Fuse 3 and a4kSubtitles</summary>\n'
+        '        <description lang="es_ES">Actualizaciones automáticas de Red Light - Nebula Com (Español por defecto, catálogo Nebula Community nebula.sarl con AllDebrid y TorBox), junto con los repositorios oficiales de Nimbus Plus (adamsbuilds), Arctic Fuse 3 (jurialmunkey) y a4kSubtitles.</description>\n'
+        '        <description lang="en_GB">Automatic updates of bilingual Red Light - Nebula Com (Spanish default, Nebula Community nebula.sarl catalog with AllDebrid &amp; TorBox), plus the official repositories for Nimbus Plus (adamsbuilds), Arctic Fuse 3 (jurialmunkey) and a4kSubtitles.</description>\n'
         '        <platform>all</platform>\n'
         '        <assets>\n'
         '            <icon>icon.png</icon>\n'
@@ -62,7 +54,6 @@ def build_repo_addon_xml():
 
 
 def pack_repo_addon_zip(repo_addon_dir, out_zip):
-    parent = os.path.dirname(repo_addon_dir)
     with zipfile.ZipFile(out_zip, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         root_dir = f'{REPO_ADDON_ID}/'
         zi = zipfile.ZipInfo(root_dir)
@@ -90,7 +81,7 @@ def rebuild_repository(root_dir):
     # Write repository addon.xml & pack its ZIP (both inside repo/ and at site root)
     repo_xml = build_repo_addon_xml()
     ET.fromstring(repo_xml)
-    with open(os.path.join(repo_addon_dir, 'addon.xml'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(repo_addon_dir, 'addon.xml'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(repo_xml)
 
     repo_zip_name = f'{REPO_ADDON_ID}-{REPO_ADDON_VERSION}.zip'
@@ -105,7 +96,7 @@ def rebuild_repository(root_dir):
     # Build repo/addons.xml + repo/addons.xml.md5 from all addon subdirectories in repo/
     addon_xml_blocks = []
     rl_version = None
-    extra_zip_links = []
+    zip_by_addon = {}
     for entry in sorted(os.listdir(repo_root)):
         sub = os.path.join(repo_root, entry)
         ax = os.path.join(sub, 'addon.xml')
@@ -119,10 +110,9 @@ def rebuild_repository(root_dir):
             m = re.search(r'\bversion="([^"]+)"', raw)
             if m:
                 rl_version = m.group(1)
-        if entry in ('plugin.video.redlight', 'service.subtitles.a4ksubtitles'):
-            zips = sorted(f for f in os.listdir(sub) if f.endswith('.zip'))
-            if zips:
-                extra_zip_links.append((f'repo/{entry}/{zips[-1]}', zips[-1]))
+        zips = sorted(f for f in os.listdir(sub) if f.endswith('.zip'))
+        if zips:
+            zip_by_addon[entry] = (f'repo/{entry}/{zips[-1]}', zips[-1])
 
     addons_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + '\n'.join(addon_xml_blocks) + '\n</addons>\n'
     ET.fromstring(addons_xml)
@@ -136,8 +126,10 @@ def rebuild_repository(root_dir):
 
     # Write Kodi File Manager compatible index.html at site root
     links = [f'<li><a href="{repo_zip_name}">{repo_zip_name}</a></li>']
-    for rel_href, label in extra_zip_links:
-        links.append(f'<li><a href="{rel_href}">{label}</a></li>')
+    for aid in INDEX_EXTRA_ORDER:
+        if aid in zip_by_addon:
+            rel_href, label = zip_by_addon[aid]
+            links.append(f'<li><a href="{rel_href}">{label}</a></li>')
 
     index_html = (
         '<!DOCTYPE html>\n'

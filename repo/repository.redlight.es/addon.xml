@@ -1,32 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.redlight.es" name="[COLOR red]Red Light ES[/COLOR] Repo" version="1.1.0" provider-name="DonCachopo">
+<addon id="repository.redlight.es" name="[COLOR red]Red Light ES[/COLOR] Repo" version="1.2.0" provider-name="DonCachopo">
     <extension point="xbmc.addon.repository" name="Red Light ES Repo">
         <dir>
             <info compressed="false">https://doncachopo.github.io/redlight-nebula_es/repo/addons.xml</info>
             <checksum>https://doncachopo.github.io/redlight-nebula_es/repo/addons.xml.md5</checksum>
             <datadir zip="true">https://doncachopo.github.io/redlight-nebula_es/repo/</datadir>
         </dir>
-        <dir>
-            <info compressed="false">https://doncachopo.github.io/redlight-nebula_es/repo/jurial_common/addons.xml</info>
-            <checksum>https://doncachopo.github.io/redlight-nebula_es/repo/jurial_common/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/repo/zips/</datadir>
-        </dir>
-        <dir minversion="21.90.901">
-            <info compressed="false">https://doncachopo.github.io/redlight-nebula_es/repo/jurial_piers/addons.xml</info>
-            <checksum>https://doncachopo.github.io/redlight-nebula_es/repo/jurial_piers/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/piers/zips/</datadir>
-        </dir>
-        <dir minversion="20.9.1">
-            <info compressed="false">https://doncachopo.github.io/redlight-nebula_es/repo/jurial_omega/addons.xml</info>
-            <checksum>https://doncachopo.github.io/redlight-nebula_es/repo/jurial_omega/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/omega/zips/</datadir>
-        </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
-        <summary lang="es_ES">Repositorio en Español para Red Light - Nebula Com (nebula.sarl, AllDebrid y TorBox), a4kSubtitles y skins Nimbus Plus / Arctic Fuse 3</summary>
-        <summary lang="en_GB">Spanish / English repository for Red Light - Nebula Com (nebula.sarl, AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus / Arctic Fuse 3 skins</summary>
-        <description lang="es_ES">Actualizaciones automáticas de Red Light - Nebula Com bilingüe (Español por defecto, catálogo Nebula Community nebula.sarl con AllDebrid y TorBox), a4kSubtitles y las skins Nimbus Plus y Arctic Fuse 3.</description>
-        <description lang="en_GB">Automatic updates of bilingual Red Light - Nebula Com (Spanish default, Nebula Community nebula.sarl catalog with AllDebrid &amp; TorBox), a4kSubtitles, and Nimbus Plus &amp; Arctic Fuse 3 skins.</description>
+        <summary lang="es_ES">Repositorio en Español para Red Light - Nebula Com y accesos a los repos oficiales de Nimbus Plus, Arctic Fuse 3 y a4kSubtitles</summary>
+        <summary lang="en_GB">Spanish / English repository for Red Light - Nebula Com plus official repos for Nimbus Plus, Arctic Fuse 3 and a4kSubtitles</summary>
+        <description lang="es_ES">Actualizaciones automáticas de Red Light - Nebula Com (Español por defecto, catálogo Nebula Community nebula.sarl con AllDebrid y TorBox), junto con los repositorios oficiales de Nimbus Plus (adamsbuilds), Arctic Fuse 3 (jurialmunkey) y a4kSubtitles.</description>
+        <description lang="en_GB">Automatic updates of bilingual Red Light - Nebula Com (Spanish default, Nebula Community nebula.sarl catalog with AllDebrid &amp; TorBox), plus the official repositories for Nimbus Plus (adamsbuilds), Arctic Fuse 3 (jurialmunkey) and a4kSubtitles.</description>
         <platform>all</platform>
         <assets>
             <icon>icon.png</icon>

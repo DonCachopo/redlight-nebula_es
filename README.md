@@ -50,7 +50,7 @@ Kodi bloquea por defecto la instalación de complementos externos. Para permitir
 2. Pulsa el icono de la **caja abierta 📦** arriba a la izquierda (*Navegador de add-ons*).
 3. Selecciona **Instalar desde archivo ZIP** *(si aparece un aviso, pulsa **Sí**)*.
 4. Selecciona la fuente **`Red Light ES`** que acabas de crear.
-5. Pulsa sobre **`repository.redlight.es-1.1.0.zip`** *(el archivo `repository.redlight.es-*.zip` más reciente)*.
+5. Pulsa sobre **`repository.redlight.es-1.2.0.zip`** *(el archivo `repository.redlight.es-*.zip` más reciente)*.
 6. Espera unos segundos hasta ver arriba a la derecha la notificación: **«Red Light ES Repo — Add-on instalado»**.
 
 ---
@@ -153,12 +153,17 @@ Si además del catálogo **Nebula Community (`nebula.sarl`)** integrado quieres 
 
 ---
 
-## 🎨 Complementos adicionales opcionales en el repositorio (Subtítulos y Skins)
+## 🎨 Repositorios adicionales opcionales (Subtítulos y Skins)
 
-Estos complementos van **aparte** y **no son necesarios** para usar Red Light - Nebula Com, pero los tienes disponibles actualizados dentro del mismo **`Red Light ES Repo`** (*Add-ons → 📦 → Instalar desde repositorio → Red Light ES Repo*) por si quieres instalarlos:
+Además de **Red Light - Nebula Com**, dentro del mismo **`Red Light ES Repo`** tienes acceso directo a los **repositorios oficiales** de los complementos más recomendados *(van aparte y no son necesarios para usar Red Light)*:
 
-- **Subtítulos (`a4kSubtitles`):** entra en **Subtítulos → a4kSubtitles → Instalar**. Es un addon independiente de subtítulos para Kodi, muy útil si ves contenido en VOSE.
-- **Skins (`Nimbus Plus` y `Arctic Fuse 3`):** entra en **Apariencia → Skin → Nimbus Plus** o **Arctic Fuse 3 → Instalar** *(incluyen todas sus dependencias necesarias)*.
+1. Entra en **Add-ons → 📦 → Instalar desde repositorio → Red Light ES Repo → Repositorios de add-ons** *(también puedes instalar sus ZIP directamente desde la fuente `Red Light ES`)*.
+2. Instala el repositorio oficial que quieras:
+   - **Nimbus Plus (skin):** instala **`adamsbuilds`** → luego entra en *Instalar desde repositorio → adamsbuilds → Apariencia → Skin → Nimbus Plus*.
+   - **Arctic Fuse 3 (skin):** instala **`jurialmunkey Alpha Repository`** → luego entra en *Instalar desde repositorio → jurialmunkey Alpha Repository → Apariencia → Skin → Arctic Fuse 3*.
+   - **Subtítulos (`a4kSubtitles`):** instala **`a4kSubtitles Repository`** → luego entra en *Instalar desde repositorio → a4kSubtitles Repository → Subtítulos → a4kSubtitles*.
+
+Así cada skin y addon de subtítulos se instala y se actualiza siempre directamente desde el repositorio oficial de su autor.
 
 ---
 
@@ -167,7 +172,7 @@ Estos complementos van **aparte** y **no son necesarios** para usar Red Light - 
 <details>
 <summary><b>¿Cómo se actualiza el addon cuando el autor saca una versión nueva?</b></summary>
 
-No tienes que hacer nada. Este repositorio revisa automáticamente las versiones oficiales de **Red Light**, **a4kSubtitles**, **Nimbus Plus** y **Arctic Fuse 3** una vez al día. Cuando sale una versión nueva de Red Light, aplica automáticamente nuestra traducción al español, configura el catálogo de **Nebula Community (`nebula.sarl`)** con soporte **AllDebrid y TorBox**, verifica que todo funcione sin errores y publica la actualización para que **Kodi la instale sola**.
+No tienes que hacer nada. Este repositorio revisa automáticamente las versiones oficiales de **Red Light**, aplica nuestra traducción al español, configura el catálogo de **Nebula Community (`nebula.sarl`)** con soporte **AllDebrid y TorBox**, verifica que todo funcione sin errores y publica la actualización para que **Kodi la instale sola**. Los repositorios de **Nimbus Plus**, **Arctic Fuse 3** y **a4kSubtitles** se actualizan además directamente desde sus autores oficiales.
 </details>
 
 <details>
