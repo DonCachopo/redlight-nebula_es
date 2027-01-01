@@ -218,7 +218,7 @@ All credit and gratitude for creating, maintaining, and developing **Red Light**
 <details>
 <summary><b>🔧 Información técnica para el administrador del repositorio</b></summary>
 
-- **Workflow automático:** [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) (se ejecuta una vez al día o manualmente desde **Actions → Sync Red Light ES → Run workflow**).
+- **Workflow automático:** [`.github/workflows/sync-redlight-es.yml`](.github/workflows/sync-redlight-es.yml) (se ejecuta cada 12 horas o manualmente desde **Actions → Sync Red Light ES → Run workflow**).
 - **Traducción automática de futuras opciones nuevas:** gestionada mediante el secreto `GEMINI_API_KEY` en *Settings → Secrets and variables → Actions*. Las traducciones generadas se guardan automáticamente en `scripts/translations/*.json`.
 - **Seguridad ante cambios grandes:** antes de publicar se compilan todos los `.py` y se validan todos los `.xml` junto con el bootstrap de `nebula.sarl`. Si un refactor del autor rompe un enganche, el workflow se detiene sin publicar nada roto y abre un Issue automáticamente.
 </details>

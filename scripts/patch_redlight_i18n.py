@@ -1096,8 +1096,8 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
         )
         disc_text = replace_once(
             disc_text,
-            "label = kodi_dialog().input('List Name', defaultt=self.label)",
-            "label = kodi_dialog().input(tr('List Name'), defaultt=self.label)",
+            "kodi_dialog().input('List Name',",
+            "kodi_dialog().input(tr('List Name'),",
             'discover.list_name_input',
         )
         disc_text = replace_once(

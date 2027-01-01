@@ -1,9 +1,9 @@
 name: Sync Red Light ES
 
 on:
-  # Sincronización automática pausada temporalmente por el administrador
-  # schedule:
-  #   - cron: '15 4 * * *'
+  schedule:
+    # Revisa el repositorio oficial de Red Light cada 12 horas
+    - cron: '15 */12 * * *'
   workflow_dispatch:
     inputs:
       force:
