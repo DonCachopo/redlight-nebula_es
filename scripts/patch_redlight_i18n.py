@@ -29,17 +29,6 @@ TARGET_DISPLAY_NAME = '[COLOR red]Red Light[/COLOR] [COLOR FF7DD3FC]- Nebula Com
 TARGET_HIGHLIGHT = 'FF7DD3FC'
 TARGET_ICON_NAME = 'icon_nebulacom.png'
 
-NEBULA_COM_BOOTSTRAP = {
-    'f': '5e3201201b3f6408',
-    'r': 'https://manager.nebula.sarl',
-    'm': [
-        'https://gitlab.com/NebulaCommunity/nebula2027/-/raw/main/',
-    ],
-    'ku': [
-        'https://gitlab.com/NebulaCommunity/nebula-kodi-addon/-/raw/keys/key.json',
-    ],
-}
-
 
 class HookError(RuntimeError):
     """Raised when an upstream code anchor no longer matches cleanly."""
@@ -1420,48 +1409,12 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
 
 
 def patch_nebula_community(addon_dir):
-    """Ensure Nebula Community (nebula.sarl) bootstrap, NBX1 schema v4 support, and
-    AllDebrid + TorBox WebDL unlock work cleanly on both pre-3.5.0 and 3.5.0+ upstream."""
-    # 1. Ensure resources/nebula_sync.json points to Nebula Community (nebula.sarl)
-    boot_path = os.path.join(addon_dir, 'resources', 'nebula_sync.json')
-    os.makedirs(os.path.dirname(boot_path), exist_ok=True)
-    with open(boot_path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(NEBULA_COM_BOOTSTRAP, f, ensure_ascii=False, indent=2)
-        f.write('\n')
-
-    # 2. Ensure NBX1 schema v4 table unpacking + fresh code on fingerprint switch in apis/nebula_sync.py
-    ns_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_sync.py')
-    ns_text = open(ns_path, 'r', encoding='utf-8').read()
-    if "tt, tm, te = (_q(t['name']) for t in schema[:3])" not in ns_text:
-        ns_text = replace_once(
-            ns_text,
-            "tt, tm, te = (_q(t['name']) for t in schema)",
-            "tt, tm, te = (_q(t['name']) for t in schema[:3])",
-            'nebula_sync.schema_v4_counts',
-        )
-    if "if local.get('nbx_fpr') == boot['f'] else ''" not in ns_text:
-        ns_text = replace_once(
-            ns_text,
-            "active_code = manual_code or normalize_code(local.get('nbx_code') or '')",
-            "active_code = manual_code or (normalize_code(local.get('nbx_code') or '') if local.get('nbx_fpr') == boot['f'] else '')",
-            'nebula_sync.fresh_code_on_fpr_switch',
-        )
-    open(ns_path, 'w', encoding='utf-8').write(ns_text)
-
-    # 3. Patch apis/nebula_api.py:
-    #    - Ensure DEFAULT_RESOLVER_URL points to https://manager.nebula.sarl
-    #    - Keep upstream 3.5.0 fingerprint-aware catalog & bootstrap helpers intact
-    #    - Add AllDebrid + TorBox WebDL unlock support
+    """Official Red Light 3.5.0+ already ships Nebula Community (nebula.sarl) natively.
+    Keep upstream nebula_sync.json / nebula_sync.py untouched and only add TorBox WebDL
+    unlock support alongside AllDebrid in apis/nebula_api.py."""
     na_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_api.py')
     na_text = open(na_path, 'r', encoding='utf-8').read()
 
-    if "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'" in na_text:
-        na_text = replace_once(
-            na_text,
-            "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'",
-            "DEFAULT_RESOLVER_URL = 'https://manager.nebula.sarl'",
-            'nebula_api.default_resolver_url',
-        )
     if "TB_BASE_URL = 'https://api.torbox.app/v1/api'" not in na_text:
         na_text = replace_once(
             na_text,
@@ -1758,10 +1711,10 @@ def validate_addon_tree(addon_dir):
     if missing_lbls:
         raise HookError(f'Undefined {TARGET_PROP_PREFIX}.ui.lbl keys in skin XMLs: {sorted(missing_lbls)}')
 
-    # 5. Verify embedded Nebula Community bootstrap is present and valid
+    # 5. Verify upstream Nebula bootstrap JSON parses cleanly
     boot_check = json.load(open(os.path.join(addon_dir, 'resources', 'nebula_sync.json'), encoding='utf-8'))
-    if boot_check.get('f') != NEBULA_COM_BOOTSTRAP['f'] or boot_check.get('r') != NEBULA_COM_BOOTSTRAP['r']:
-        raise HookError(f'Unexpected nebula_sync.json content: {boot_check}')
+    if not boot_check.get('f') or not boot_check.get('m'):
+        raise HookError(f'Invalid upstream nebula_sync.json content: {boot_check}')
 
     return py_count, xml_count, len(en_ids)
 
