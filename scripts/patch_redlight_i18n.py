@@ -1420,58 +1420,58 @@ def patch_python_and_meta(addon_dir, published_version, templates_dir, ui_extra,
 
 
 def patch_nebula_community(addon_dir):
-    """Configure embedded Nebula Community (nebula.sarl) bootstrap, NBX1 schema v4 fix,
-    strict isolation from external plugin.video.nebula, and AllDebrid + TorBox WebDL unlock."""
-    # 1. Overwrite resources/nebula_sync.json with Nebula Community (nebula.sarl) bootstrap
+    """Ensure Nebula Community (nebula.sarl) bootstrap, NBX1 schema v4 support, and
+    AllDebrid + TorBox WebDL unlock work cleanly on both pre-3.5.0 and 3.5.0+ upstream."""
+    # 1. Ensure resources/nebula_sync.json points to Nebula Community (nebula.sarl)
     boot_path = os.path.join(addon_dir, 'resources', 'nebula_sync.json')
     os.makedirs(os.path.dirname(boot_path), exist_ok=True)
     with open(boot_path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(NEBULA_COM_BOOTSTRAP, f, ensure_ascii=False, indent=2)
         f.write('\n')
 
-    # 2. Fix NBX1 schema v4 table unpacking + ignore stale nbx_code on fingerprint switch in apis/nebula_sync.py
+    # 2. Ensure NBX1 schema v4 table unpacking + fresh code on fingerprint switch in apis/nebula_sync.py
     ns_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_sync.py')
     ns_text = open(ns_path, 'r', encoding='utf-8').read()
-    ns_text = replace_once(
-        ns_text,
-        "tt, tm, te = (_q(t['name']) for t in schema)",
-        "tt, tm, te = (_q(t['name']) for t in schema[:3])",
-        'nebula_sync.schema_v4_counts',
-    )
-    ns_text = replace_once(
-        ns_text,
-        "active_code = manual_code or normalize_code(local.get('nbx_code') or '')",
-        "active_code = manual_code or (normalize_code(local.get('nbx_code') or '') if local.get('nbx_fpr') == boot['f'] else '')",
-        'nebula_sync.fresh_code_on_fpr_switch',
-    )
+    if "tt, tm, te = (_q(t['name']) for t in schema[:3])" not in ns_text:
+        ns_text = replace_once(
+            ns_text,
+            "tt, tm, te = (_q(t['name']) for t in schema)",
+            "tt, tm, te = (_q(t['name']) for t in schema[:3])",
+            'nebula_sync.schema_v4_counts',
+        )
+    if "if local.get('nbx_fpr') == boot['f'] else ''" not in ns_text:
+        ns_text = replace_once(
+            ns_text,
+            "active_code = manual_code or normalize_code(local.get('nbx_code') or '')",
+            "active_code = manual_code or (normalize_code(local.get('nbx_code') or '') if local.get('nbx_fpr') == boot['f'] else '')",
+            'nebula_sync.fresh_code_on_fpr_switch',
+        )
     open(ns_path, 'w', encoding='utf-8').write(ns_text)
 
     # 3. Patch apis/nebula_api.py:
-    #    - Never fall back to external plugin.video.nebula DB or sync.json
-    #    - Support both AllDebrid (/v4/link/unlock) and TorBox (/v1/api/webdl/*)
+    #    - Ensure DEFAULT_RESOLVER_URL points to https://manager.nebula.sarl
+    #    - Keep upstream 3.5.0 fingerprint-aware catalog & bootstrap helpers intact
+    #    - Add AllDebrid + TorBox WebDL unlock support
     na_path = os.path.join(addon_dir, 'resources', 'lib', 'apis', 'nebula_api.py')
     na_text = open(na_path, 'r', encoding='utf-8').read()
 
-    na_text = replace_once(
-        na_text,
-        "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'",
-        "DEFAULT_RESOLVER_URL = 'https://manager.nebula.sarl'",
-        'nebula_api.default_resolver_url',
-    )
-    na_text = replace_once(
-        na_text,
-        "AD_BASE_URL = 'https://api.alldebrid.com/v4'",
-        "AD_BASE_URL = 'https://api.alldebrid.com/v4'\nTB_BASE_URL = 'https://api.torbox.app/v1/api'",
-        'nebula_api.tb_base_url',
-    )
+    if "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'" in na_text:
+        na_text = replace_once(
+            na_text,
+            "DEFAULT_RESOLVER_URL = 'https://nebula.dns.army'",
+            "DEFAULT_RESOLVER_URL = 'https://manager.nebula.sarl'",
+            'nebula_api.default_resolver_url',
+        )
+    if "TB_BASE_URL = 'https://api.torbox.app/v1/api'" not in na_text:
+        na_text = replace_once(
+            na_text,
+            "AD_BASE_URL = 'https://api.alldebrid.com/v4'",
+            "AD_BASE_URL = 'https://api.alldebrid.com/v4'\nTB_BASE_URL = 'https://api.torbox.app/v1/api'",
+            'nebula_api.tb_base_url',
+        )
 
     na_text = replace_once(
         na_text,
-        "def get_catalog_db_path():\n"
-        "\town = get_own_db_path()\n"
-        "\tif own and os.path.isfile(own):\n"
-        "\t\treturn own\n"
-        "\treturn _external_nebula_db_path()\n\n\n"
         "def account_ready():\n"
         "\t\"\"\"Nebula plays only through Red Light's authorised, enabled All Debrid account.\"\"\"\n"
         "\ttoken = (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n"
@@ -1486,12 +1486,6 @@ def patch_nebula_community(addon_dir):
         "\treturn (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n\n\n"
         "def is_available():\n"
         "\treturn bool(nebula_enabled() and get_catalog_db_path() and get_alldebrid_apikey())",
-        "def get_catalog_db_path():\n"
-        "\t\"\"\"Use ONLY this addon's own Nebula Community SQLite catalog (never external plugin.video.nebula).\"\"\"\n"
-        "\town = get_own_db_path()\n"
-        "\tif own and os.path.isfile(own):\n"
-        "\t\treturn own\n"
-        "\treturn ''\n\n\n"
         "def ad_account_ready():\n"
         "\ttoken = (get_setting('redlight.ad.token', 'empty_setting') or '').strip()\n"
         "\tif not token or token == 'empty_setting':\n"
@@ -1519,32 +1513,6 @@ def patch_nebula_community(addon_dir):
         "\treturn bool(nebula_enabled() and get_catalog_db_path() and account_ready())",
         'nebula_api.db_and_accounts',
     )
-
-    # Isolate load_sync_bootstrap so external plugin.video.nebula NEVER overrides nebula.sarl bootstrap
-    boot_rx = re.compile(
-        r'def load_sync_bootstrap\(\):.*?(?=\r?\n\r?\ndef _manual_daily_key\(\):)',
-        re.S,
-    )
-    boot_repl = (
-        "def load_sync_bootstrap():\n"
-        "\t\"\"\"Load Nebula Community (nebula.sarl) bootstrap config strictly from this addon's embedded nebula_sync.json.\"\"\"\n"
-        "\trl_addon = _addon(REDLIGHT_ADDON_ID)\n"
-        "\trl_candidates = []\n"
-        "\tif rl_addon is not None:\n"
-        "\t\ttry:\n"
-        "\t\t\trl_candidates.append(os.path.join(_translate(rl_addon.getAddonInfo('path')), 'resources', 'nebula_sync.json'))\n"
-        "\t\texcept Exception:\n"
-        "\t\t\tpass\n"
-        "\trl_candidates.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'nebula_sync.json')))\n"
-        "\tfor path in rl_candidates:\n"
-        "\t\tdata = _read_json_file(path)\n"
-        "\t\tif data:\n"
-        "\t\t\treturn dict(data)\n"
-        "\treturn {}"
-    )
-    na_text, n_boot = boot_rx.subn(boot_repl, na_text, count=1)
-    if n_boot != 1:
-        raise HookError(f'Hook [nebula_api.load_sync_bootstrap] expected 1 match, found {n_boot}')
 
     na_text = replace_once(
         na_text,
